@@ -120,6 +120,7 @@ HRESULT CTimer::Init(const D3DXVECTOR3 pos, const D3DXCOLOR col, const float fWi
 	float m_fDotWidth = fWidth * 0.75f;
 	numPos = D3DXVECTOR3(m_pos.x + (fWidth * 0.75f), m_pos.y, 0.0f);
 	m_pDot = CObject2D::Create(D3DXVECTOR3(numPos.x + 5.0f, numPos.y, 0.0f), D3DXVECTOR3(0.0f, 0.0f, D3DX_PI), fWidth * 0.25f, fHeight * 0.25f, 6);
+	m_pDot->SetColor(col);
 	m_pDot->SetIdxTexture(pTexture->Register("data/TEXTURE/colon000.png"));
 
 	for (nCntNum = 0; nCntNum < MAX_NUMMS; nCntNum++)
@@ -179,7 +180,7 @@ void CTimer::Uninit(void)
 //=============================================================================
 void CTimer::Update(void)
 {
-	if (m_isUse == false)
+	if (m_isUse == false || (m_nTimer < 0 && m_nTimerMs < 0))
 	{// Žg—pó‘Ô‚Å‚È‚¯‚ê‚Î‘ŠúI—¹
 		return;
 	}
@@ -187,15 +188,21 @@ void CTimer::Update(void)
 	// ƒ[ƒJƒ‹•Ï”
 	DWORD dwCurrentTime;
 
-	dwCurrentTime = timeGetTime();	// Œ»ÝŽž‚ðŽæ“¾
-	m_nTimerMs += dwCurrentTime - m_dwExecLastTime;		// ƒ~ƒŠ•b‚ðŒv‘ª
+	dwCurrentTime = timeGetTime();						// Œ»ÝŽž‚ðŽæ“¾
+	m_nTimerMs -= dwCurrentTime - m_dwExecLastTime;		// ƒ~ƒŠ•b‚ðŒv‘ª
 
 	CDebugProc::Print("%d\n", m_nTimerMs);
 
-	if (m_nTimerMs > 1000)
+	if (m_nTimerMs < 0)
 	{ // ‚à‚µƒJƒEƒ“ƒg‚ª1000‚ð’´‚¦‚Ä‚¢‚½‚ç
-		m_nTimer++;							// •b”‚ð‘‚â‚·
-		m_nTimerMs = m_nTimerMs - 1000;		// ·•ª‚ðŒ¸ŽZ‚µ‚Ä–ß‚·
+		m_nTimer--;							// •b”‚ð‘‚â‚·
+		m_nTimerMs = m_nTimerMs + 1000;		// ·•ª‚ðŒ¸ŽZ‚µ‚Ä–ß‚·
+
+		if (m_nTimer < 0)
+		{
+			m_nTimer = 0;
+			m_nTimerMs = 0;
+		}
 
 		if (m_nTimer >= powf(10, m_vpTimerNumber.size()))
 		{// ‚à‚µŒ…‚ª•Ï‚í‚Á‚Ä‚¢‚½‚ç

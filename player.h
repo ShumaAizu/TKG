@@ -54,6 +54,7 @@ public:
 	bool CollisionWall(void);
 	bool CollisionItem(void);
 	bool CollisionRotationGimmick(void);
+	bool CollisionGrass(void);
 
 	void Debug(void);
 

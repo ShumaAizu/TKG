@@ -455,3 +455,25 @@ D3DXVECTOR2 CNumber::GetSize(void)
 	D3DXVECTOR2 size = { m_fWidth, m_fHeight };
 	return size;
 }
+
+//=============================================================================
+// 色設定
+//=============================================================================
+void CNumber::SetColor(const D3DXCOLOR col)
+{
+	m_col = col;
+
+	VERTEX_2D* pVtx;			//頂点情報へのポインタ
+
+	// 頂点バッファをロックし,頂点情報へのポインタを取得
+	m_pVtxBuff->Lock(0, 0, (void**)&pVtx, 0);
+
+	// 頂点カラーの設定
+	pVtx[0].col = m_col;
+	pVtx[1].col = m_col;
+	pVtx[2].col = m_col;
+	pVtx[3].col = m_col;
+
+	// 頂点バッファのアンロック
+	m_pVtxBuff->Unlock();
+}

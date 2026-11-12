@@ -21,14 +21,12 @@ public:
 	//*************************************************************************
 	typedef enum
 	{
-		SOUND_LABEL_TITLE_BGM_000 = 0,				// タイトルBGM
+		SOUND_LABEL_TITLE_BGM_000,					// タイトルBGM
 		SOUND_LABEL_GAME_BGM_000,					// ゲームBGM
-		SOUND_LABEL_RESULT_BGM_000,					// リザルトBGM
-		SOUND_LABEL_SELECT_SE_000,					// 選択SE
-		SOUND_LABEL_SELECT_SE_001,					// 選択SE2
-		SOUND_LABEL_ABSORPTION_SE_000,				// 収集SE
-		SOUND_LABEL_EXPLOSION_SE_000,				// 爆発SE
-		SOUND_LABEL_ACCELERATION_SE_000,			// 加速SE
+		SOUND_LABEL_RANKING_BGM_000,				// ランキングBGM
+		SOUND_LABEL_START_SE_000,					// スタート効果音
+		SOUND_LABEL_SPAWN_SE_000,					// 出現効果音
+		SOUND_LABEL_SHOOT_SE_000,					// シュート効果音
 		SOUND_LABEL_MAX,
 	} SOUND_LABEL;
 

@@ -95,6 +95,7 @@
     <IncludePath>C:\Users\student\Desktop\Project\TKG\PhysX\pxshared\include;C:\Users\student\Desktop\Project\TKG\PhysX\physx\include;C:\Users\student\Desktop\Project\TKG\PhysX\pxshared\include;C:\Users\student\Desktop\Project\TKG\PhysX\physx\include;C:\Program Files %28x86%29\Microsoft DirectX SDK %28June 2010%29\Include;$(IncludePath)</IncludePath>
     <LibraryPath>C:\Program Files %28x86%29\Microsoft DirectX SDK %28June 2010%29\Lib\x86;$(LibraryPath)</LibraryPath>
     <OutDir>$(SolutionDir)</OutDir>
+    <TargetName>$(ProjectName)</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>true</LinkIncremental>
@@ -216,13 +217,18 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ball.cpp" />
+    <ClCompile Include="banner.cpp" />
     <ClCompile Include="batchingeffect.cpp" />
     <ClCompile Include="camera.cpp" />
+    <ClCompile Include="cylinder_wall.cpp" />
     <ClCompile Include="debugproc.cpp" />
+    <ClCompile Include="effect_cylinder.cpp" />
+    <ClCompile Include="effect_wall.cpp" />
     <ClCompile Include="fade.cpp" />
     <ClCompile Include="field.cpp" />
     <ClCompile Include="game.cpp" />
     <ClCompile Include="gimmick.cpp" />
+    <ClCompile Include="grass.cpp" />
     <ClCompile Include="imgui.cpp" />
     <ClCompile Include="imgui_draw.cpp" />
     <ClCompile Include="imgui_impl_dx9.cpp" />
@@ -234,17 +240,20 @@
     <ClCompile Include="light.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="manager.cpp" />
+    <ClCompile Include="meshorbit.cpp" />
     <ClCompile Include="meshring.cpp" />
     <ClCompile Include="model.cpp" />
     <ClCompile Include="model_particle.cpp" />
     <ClCompile Include="motion.cpp" />
     <ClCompile Include="move_model.cpp" />
+    <ClCompile Include="myimgui.cpp" />
     <ClCompile Include="number.cpp" />
     <ClCompile Include="object.cpp" />
     <ClCompile Include="object2D.cpp" />
     <ClCompile Include="object3D.cpp" />
     <ClCompile Include="objectloader.cpp" />
     <ClCompile Include="objectX.cpp" />
+    <ClCompile Include="obstacle.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
@@ -255,8 +264,10 @@
     <ClCompile Include="result.cpp" />
     <ClCompile Include="ringeffect.cpp" />
     <ClCompile Include="rotationgimmick.cpp" />
+    <ClCompile Include="rotation_field.cpp" />
     <ClCompile Include="scene.cpp" />
     <ClCompile Include="score.cpp" />
+    <ClCompile Include="sortingbox.cpp" />
     <ClCompile Include="sound.cpp" />
     <ClCompile Include="tcp_client.cpp" />
     <ClCompile Include="testscene.cpp" />
@@ -268,13 +279,19 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ball.h" />
+    <ClInclude Include="banner.h" />
     <ClInclude Include="batchingeffect.h" />
     <ClInclude Include="camera.h" />
+    <ClInclude Include="color_type.h" />
+    <ClInclude Include="cylinder_wall.h" />
     <ClInclude Include="debugproc.h" />
+    <ClInclude Include="effect_cylinder.h" />
+    <ClInclude Include="effect_wall.h" />
     <ClInclude Include="fade.h" />
     <ClInclude Include="field.h" />
     <ClInclude Include="game.h" />
     <ClInclude Include="gimmick.h" />
+    <ClInclude Include="grass.h" />
     <ClInclude Include="imconfig.h" />
     <ClInclude Include="imgui.h" />
     <ClInclude Include="imgui_impl_dx9.h" />
@@ -288,17 +305,20 @@
     <ClInclude Include="light.h" />
     <ClInclude Include="main.h" />
     <ClInclude Include="manager.h" />
+    <ClInclude Include="meshorbit.h" />
     <ClInclude Include="meshring.h" />
     <ClInclude Include="model.h" />
     <ClInclude Include="model_particle.h" />
     <ClInclude Include="motion.h" />
     <ClInclude Include="move_model.h" />
+    <ClInclude Include="myimgui.h" />
     <ClInclude Include="number.h" />
     <ClInclude Include="object.h" />
     <ClInclude Include="object2D.h" />
     <ClInclude Include="object3D.h" />
     <ClInclude Include="objectloader.h" />
     <ClInclude Include="objectX.h" />
+    <ClInclude Include="obstacle.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="player.h" />
     <ClInclude Include="protocol_ranking.h" />
@@ -306,8 +326,10 @@
     <ClInclude Include="result.h" />
     <ClInclude Include="ringeffect.h" />
     <ClInclude Include="rotationgimmick.h" />
+    <ClInclude Include="rotation_field.h" />
     <ClInclude Include="scene.h" />
     <ClInclude Include="score.h" />
+    <ClInclude Include="sortingbox.h" />
     <ClInclude Include="sound.h" />
     <ClInclude Include="tcp_client.h" />
     <ClInclude Include="testscene.h" />

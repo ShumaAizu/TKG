@@ -13,6 +13,7 @@
 //*****************************************************************************
 #include "object.h"
 #include <vector>
+#include <string>
 
 //*****************************************************************************
 // マクロ定義
@@ -45,6 +46,11 @@ public:
 	void SetParent(CModel* pModel);
 	D3DXMATRIX GetMtxWorld(void) const;
 
+	D3DXCOLOR GetColor(void) const { return m_col; }
+	void SetColor(const D3DXCOLOR col);
+
+	std::string GetFileName(void) { return m_FileName; }
+
 private:
 	std::vector<int> m_vIdxTexture;		// テクスチャのインデックス
 	LPD3DXMESH m_pMesh;					// メッシュへのポインタ
@@ -55,11 +61,14 @@ private:
 	DWORD m_dwSizeFVF;					// 頂点フォーマットのサイズ
 	int m_nNumVtx;						// 頂点数
 	int m_nNumIdx;						// インデックス数
+	std::string m_FileName;				// 保存用
 
 	D3DXVECTOR3 m_pos;					// 位置
 	D3DXVECTOR3 m_posOffset;			// オフセット位置
 	D3DXVECTOR3 m_rot;					// 向き
 	D3DXVECTOR3 m_rotOffset;			// オフセット向き
+	D3DXVECTOR3 m_scl;					// 大きさ
+	D3DXCOLOR m_col;					// 色
 	D3DXMATRIX m_mtxWorld;				// ワールドマトリックス
 	CModel* m_pParent;					// 親モデルへのポインタ
 };

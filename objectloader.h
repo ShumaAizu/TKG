@@ -36,6 +36,7 @@ public:
 	int LoadInt(void);
 	float LoadFloat(void);
 	D3DXVECTOR3 LoadVec3(void);
+	D3DXVECTOR4 LoadVec4(void);
 
 private:
 	std::fstream m_fStream;		// ファイルストリーム

@@ -77,6 +77,9 @@ CObject::CObject(int nPriority)
 	// 自分の優先順位を保存
 	m_nPriority = nPriority;
 	m_isDeath = false;
+
+	// フィードバックエフェクト対象外
+	m_isFeed = false;
 #endif // ENABLE_LINKLIST_OBJECT
 }
 
@@ -314,6 +317,103 @@ void CObject::DrawAll(void)
 
 			// 描画処理
 			pObject->Draw();
+
+			// 次のオブジェクトへのポインタを代入
+			pObject = pNextObject;
+		}
+	}
+#endif // ENABLE_LINKLIST_OBJECT
+
+#ifdef DRAW_CANVAS
+
+	// 保存していたデバイス設定を元に戻す
+	pDevice->SetRenderTarget(0, pRenderDef);
+	pDevice->SetDepthStencilSurface(pZBuffDef);
+	pDevice->SetViewport(&viewportDef);
+	pDevice->SetTransform(D3DTS_VIEW, &mtxViewDef);
+	pDevice->SetTransform(D3DTS_PROJECTION, &mtxProjectionDef);
+
+#endif // DRAW_CANVAS
+}
+
+//=============================================================================
+// フィード登録オブジェクト全描画処理
+//=============================================================================
+void CObject::DrawAllFeed(void)
+{
+	// レンダラー, デバイスの取得
+	CManager* pManager = CManager::GetInstance();
+	CRenderer* pRenderer = pManager->GetRenderer();
+	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
+	CCamera* pCamera = nullptr;
+
+	// カメラの取得
+	pCamera = pManager->GetCamera();
+
+	// カメラの設定
+	pCamera->Set();
+
+#ifdef DRAW_CANVAS
+
+	// 設定保存用変数
+	LPDIRECT3DSURFACE9 pRenderDef, pZBuffDef;
+	D3DVIEWPORT9 viewportDef;
+	D3DXMATRIX mtxViewDef, mtxProjectionDef;
+
+	// 現在の各デバイス設定を取得 (一時保存)
+	pDevice->GetRenderTarget(0, &pRenderDef);
+	pDevice->GetDepthStencilSurface(&pZBuffDef);
+	pDevice->GetViewport(&viewportDef);
+	pDevice->GetTransform(D3DTS_VIEW, &mtxViewDef);
+	pDevice->GetTransform(D3DTS_PROJECTION, &mtxProjectionDef);
+
+	// レンダリング対象変更
+	pRenderer->ChangeTarget(pCamera->GetPositionV(), pCamera->GetPositionR(), pCamera->GetVectorU());
+
+	// レンダリングターゲット用テクスチャのクリア
+	pDevice->Clear(0, NULL,
+		(D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER),
+		D3DCOLOR_RGBA(0, 0, 0, 0), 1.0f, 0);
+
+#endif // DRAW_CANVAS
+
+#ifndef ENABLE_LINKLIST_OBJECT
+	for (int nCntPriority = 0; nCntPriority < PRIORITY_MAX; nCntPriority++)
+	{
+		for (int nCntObject = 0; nCntObject < MAX_OBJECT; nCntObject++)
+		{
+			if (m_apObject[nCntPriority][nCntObject] == nullptr)
+			{// オブジェクトが存在していない
+				// スキップ
+				continue;
+			}
+
+			// 描画処理
+			m_apObject[nCntPriority][nCntObject]->Draw();
+		}
+	}
+#endif // !ENABLE_LINKLIST_OBJECT
+
+#ifdef ENABLE_LINKLIST_OBJECT
+	// ローカル変数
+	CObject* pObject = nullptr;
+	CObject* pNextObject = nullptr;
+
+	for (int nCntPriority = 0; nCntPriority < PRIORITY_MAX; nCntPriority++)
+	{
+		// 先頭オブジェクトを取得
+		pObject = m_apTop[nCntPriority];
+
+		while (pObject != nullptr)
+		{// オブジェクトへのポインタが存在しなくなるまで
+			// 次のオブジェクトへのポインタを保存
+			pNextObject = pObject->m_pNext;
+
+			// 描画処理
+			if (pObject->m_isFeed == true)
+			{
+				pObject->Draw();
+			}
 
 			// 次のオブジェクトへのポインタを代入
 			pObject = pNextObject;

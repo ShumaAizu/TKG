@@ -43,6 +43,9 @@ public:
 	D3DXVECTOR3 GetSize(void);
 	float GetLength(void) { return m_fLength; }
 	void SetColor(const D3DXCOLOR col);
+	void SetUV(const D3DXVECTOR2 tex, const D3DXVECTOR2 tex2);
+	void SetNor(const D3DXVECTOR3 nor) { m_vecNor = nor; }
+	D3DXVECTOR3 GetNor(void) const { return m_vecNor; }
 
 protected:
 	int m_nIdxTexture;					// テクスチャのインデックス
@@ -52,6 +55,7 @@ protected:
 private:
 	D3DXVECTOR3 m_pos;					// 位置
 	D3DXVECTOR3 m_rot;					// 向き
+	D3DXVECTOR3 m_vecNor;				// 法線
 	float m_fWidth;						// 幅
 	float m_fHeight;					// 高さ
 	float m_fDepth;						// 奥行

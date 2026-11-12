@@ -59,9 +59,9 @@ public:
 
 protected:
 	TYPE m_type;						// 種類
+	CModel* m_pModel;					// モデルへのポインタ
 
 private:
-	CModel* m_pModel;					// モデルへのポインタ
 	int m_nNumModel;					// モデルの総数
 
 	D3DXVECTOR3 m_pos;					// 位置

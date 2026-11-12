@@ -34,6 +34,7 @@
 #include "ringeffect.h"
 
 #include "model_particle.h"
+#include "grass.h"
 
 //*****************************************************************************
 // マクロ定義
@@ -274,7 +275,7 @@ void CPlayer::Update(void)
 	D3DXVec3Normalize(&KeyboardMove, &KeyboardMove);
 
 	// 移動総量
-	m_fMoveKeyboard = SQRTF(KeyboardMove.x, KeyboardMove.z);
+	m_fMoveKeyboard = D3DXVec3Length(&KeyboardMove);
 
 	if (m_fMoveKeyboard != 0.0f)
 	{// 移動していたら
@@ -290,6 +291,7 @@ void CPlayer::Update(void)
 		m_vecAxis.y = 0.0f;
 		m_vecAxis.z = KeyboardMove.x;
 
+		// 移動軸の差分
 		D3DXVECTOR3 vecAxisDiff = m_vecAxisOld - m_vecAxis;
 
 		if (fabsf(vecAxisDiff.x) > 1.5f || fabsf(vecAxisDiff.z) > 1.5f)
@@ -353,7 +355,7 @@ void CPlayer::Update(void)
 
 	//CollisionWall();
 	CollisionItem();
-
+	CollisionGrass();
 	RangeRestriction();
 
 	// 屈服の壁処理
@@ -865,4 +867,76 @@ void CPlayer::RangeRestriction(void)
 		D3DXVec3Normalize(&ContractionVec, &ContractionVec);
 		m_pos = ContractionVec * WORLD_RADIUS;
 	}
+}
+
+bool CPlayer::CollisionGrass(void)
+{
+	// 情報取得
+	CManager* pManager = CManager::GetInstance();
+	CSound* pSound = pManager->GetSound();
+
+	// ローカル変数
+	bool isCollision = false;
+
+	// オブジェクト探索
+	CObject* pObject = nullptr;
+	CObject* pObjectNext = nullptr;
+	CGrass* pGrass = nullptr;
+
+	for (int nCntPriority = 0; nCntPriority < PRIORITY_MAX; nCntPriority++)
+	{
+		// 先頭オブジェクト取得
+		pObject = CObject::GetTop(nCntPriority);
+
+		while (pObject != nullptr)
+		{// オブジェクトが消えるまでループ
+			pObjectNext = pObject->GetNext();
+
+			if (pObject->GetType() != CObject::TYPE_GRASS)
+			{// アイテムじゃなかったらスキップ
+				pObject = pObjectNext;
+				continue;
+			}
+
+			// アイテムだったらキャスト
+			pGrass = static_cast<CGrass*>(pObject);
+
+			// 両方の位置を取得
+			D3DXVECTOR3 posGrass = pGrass->GetPosition();
+			D3DXVECTOR3 rotGrass = pGrass->GetRotation();
+			float fRadius = pGrass->GetRadius();
+
+			// 距離と長さ
+			float fDiff = powf(m_pos.x - posGrass.x, 2) + powf(m_pos.y - posGrass.y, 2) + powf(m_pos.z - posGrass.z, 2);
+			fRadius = powf(fRadius, 2);						// アイテムの半径
+
+			if (fDiff <= fRadius)
+			{// 衝突していたら
+				D3DXVECTOR3 vecNor = posGrass - m_pos;
+				D3DXVec3Normalize(&vecNor, &vecNor);
+				CDebugProc::Print("vecNor = { %.2f %.2f %.2f }\n", vecNor.x, vecNor.y, vecNor.z);
+
+
+				D3DXVECTOR3 DefaultRot = D3DXVECTOR3(0.0f, 0.0f, 1.0f);
+				D3DXVec3Normalize(&DefaultRot, &DefaultRot);
+
+				float fDot = D3DXVec3Dot(&DefaultRot, &vecNor);
+				CDebugProc::Print("Dot : %.2f\n", fDot);
+
+				rotGrass.x = sinf(fDot * -D3DX_PI);
+				rotGrass.y = cosf(fDot * -D3DX_PI);
+
+				pGrass->SetRotation(rotGrass);
+			}
+			else
+			{
+				pGrass->SetRotation(INIT_D3DXVEC3);
+			}
+
+			// 次のオブジェクトへ
+			pObject = pObjectNext;
+		}
+	}
+
+	return isCollision;
 }

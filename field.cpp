@@ -105,12 +105,11 @@ HRESULT CField::Init(const D3DXVECTOR3 pos,
 
 	// キネマティック化
 	m_pRigid_Dynamic->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true);
-	m_pRigid_Dynamic->setKinematicTarget(pose);
-
-	m_pRigid_Dynamic->setGlobalPose(pose);
 
 	// 剛体を空間に追加
 	pPxScene->addActor(*m_pRigid_Dynamic);
+	m_pRigid_Dynamic->setGlobalPose(pose);
+	m_pRigid_Dynamic->setKinematicTarget(pose);
 
 	// 各種値設定
 	CObject3D::Init(pos, rot, fWidth, 0.0f, fDepth, pTexFile);
@@ -125,6 +124,10 @@ HRESULT CField::Init(const D3DXVECTOR3 pos,
 //=============================================================================
 void CField::Uninit(void)
 {
+	// 剛体の終了処理
+	m_pBox_Shape->release();
+	m_pRigid_Dynamic->release();
+
 	// 終了処理
 	CObject3D::Uninit();
 }
@@ -134,6 +137,67 @@ void CField::Uninit(void)
 //=============================================================================
 void CField::Update(void)
 {
+	// ローカル変数
+	D3DXVECTOR3 myPos = GetPosition();
+	D3DXVECTOR3 rot = GetRotation();
+
+	D3DXMATRIX mtxRot, mtxTrans;				// 計算用マトリックス
+	D3DXVECTOR3 vtx0, vtx1, vtx2, vtx3;			// 頂点座標
+
+	// ワールドマトリックスの初期化
+	D3DXMatrixIdentity(&m_mtxWorld);
+
+	// 向きを反映
+	D3DXMatrixRotationYawPitchRoll(&mtxRot, rot.y, rot.x, rot.z);
+	D3DXMatrixMultiply(&m_mtxWorld, &m_mtxWorld, &mtxRot);
+
+	// 位置を反映
+	D3DXMatrixTranslation(&mtxTrans, myPos.x, myPos.y, myPos.z);
+	D3DXMatrixMultiply(&m_mtxWorld, &m_mtxWorld, &mtxTrans);
+
+	VERTEX_3D* pVtx;			// 頂点情報へのポインタ
+
+	// 頂点バッファをロックし,頂点情報へのポインタを取得
+	m_pVtxBuff->Lock(0, 0, (void**)&pVtx, 0);
+
+	// 頂点情報を抜き取る
+	vtx0 = pVtx[0].pos;
+	vtx1 = pVtx[1].pos;
+	vtx2 = pVtx[2].pos;
+	vtx3 = pVtx[3].pos;
+
+	// 位置を設定
+	D3DXVec3TransformCoord(&vtx0, &vtx0, &m_mtxWorld);
+	D3DXVec3TransformCoord(&vtx1, &vtx1, &m_mtxWorld);
+	D3DXVec3TransformCoord(&vtx2, &vtx2, &m_mtxWorld);
+	D3DXVec3TransformCoord(&vtx3, &vtx3, &m_mtxWorld);
+
+	// 法線ベクトルの設定
+	D3DXVECTOR3 norA, norB, norC;
+	D3DXVECTOR3 vecLineA = vtx1 - vtx0;
+	D3DXVECTOR3 vecLineB = vtx2 - vtx0;
+	D3DXVec3Cross(&norA, &vecLineA, &vecLineB);
+
+	vecLineA = vtx1 - vtx3;
+	vecLineB = vtx2 - vtx3;
+
+	D3DXVec3Cross(&norB, &vecLineA, &vecLineB);
+
+	D3DXVec3Normalize(&norA, &norA);
+	D3DXVec3Normalize(&norB, &norB);
+
+	norC = (norA + -norB) * 0.5f;
+
+	pVtx[0].nor = norA;
+	pVtx[1].nor = norC;
+	pVtx[2].nor = norC;
+	pVtx[3].nor = -norB;
+
+	SetNor(-norB);
+
+	// 頂点バッファをアンロックする
+	m_pVtxBuff->Unlock();
+
 	// 更新処理
 	CObject3D::Update();
 }
@@ -253,4 +317,50 @@ float CField::GetHeight(const D3DXVECTOR3 pos, const D3DXVECTOR3 posOld)
 	}
 
 	return fHeight;
+}
+
+void CField::SetGeometry(const D3DXVECTOR3 size)
+{
+	return;
+
+	// 剛体の終了処理
+	m_pBox_Shape->release();
+	m_pRigid_Dynamic->release();
+
+	// マネージャーの取得
+	CManager* pManager = CManager::GetInstance();
+
+	// 物理エンジン取得
+	physx::PxPhysics* pPhysics = pManager->GetPhysics();
+	physx::PxScene* pPxScene = pManager->GetPxScene();
+
+	D3DXVECTOR3 pos = GetPosition();
+	D3DXVECTOR3 rot = GetRotation();
+
+	m_pRigid_Dynamic = pPhysics->createRigidDynamic(physx::PxTransform(physx::PxIdentity));
+	m_pBox_Shape = pPhysics->createShape(physx::PxBoxGeometry(size.x, size.y, size.z),
+		*pPhysics->createMaterial(0.5f, 0.5f, 0.5f));
+
+	physx::PxTransform Localpose = physx::PxTransform(physx::PxIdentity);
+	Localpose.p.y = -size.y;
+
+	// 形状を紐づけ
+	m_pBox_Shape->setLocalPose(Localpose);
+	m_pRigid_Dynamic->attachShape(*m_pBox_Shape);
+
+	physx::PxVec3 Position = physx::PxVec3(pos.x, pos.y, pos.z);
+
+	D3DXQUATERNION quat;
+	D3DXQuaternionRotationYawPitchRoll(&quat, rot.y, rot.x, rot.z);
+
+	physx::PxQuat Quat = physx::PxQuat(quat.x, quat.y, quat.z, quat.w);
+	physx::PxTransform pose = physx::PxTransform(Position, Quat);
+
+	// キネマティック化
+	m_pRigid_Dynamic->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true);
+
+	// 剛体を空間に追加
+	pPxScene->addActor(*m_pRigid_Dynamic);
+	m_pRigid_Dynamic->setGlobalPose(pose);
+	m_pRigid_Dynamic->setKinematicTarget(pose);
 }

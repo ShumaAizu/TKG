@@ -25,17 +25,18 @@ public:
 	static CField* Create(const D3DXVECTOR3 pos, const D3DXVECTOR3 rot, const float fWidth, const float fDepth, const char* pTexFile);
 
 	CField(int nPriority = 3);
-	~CField() override;
+	virtual ~CField() override;
 
-	HRESULT Init(void) override;
-	HRESULT Init(const D3DXVECTOR3 pos, const D3DXVECTOR3 rot, const float fWidth, const float fDepth, const char* pTexFile);
-	void Uninit(void) override;
-	void Update(void) override;
-	void Draw(void) override;
+	virtual HRESULT Init(void) override;
+	virtual HRESULT Init(const D3DXVECTOR3 pos, const D3DXVECTOR3 rot, const float fWidth, const float fDepth, const char* pTexFile);
+	virtual void Uninit(void) override;
+	virtual void Update(void) override;
+	virtual void Draw(void) override;
 
+	void SetGeometry(const D3DXVECTOR3 size);
 	float GetHeight(const D3DXVECTOR3 pos, const D3DXVECTOR3 posOld);
 
-private:
+protected:
 	physx::PxRigidDynamic* m_pRigid_Dynamic;	// ìÆìIçÑëÃ
 	physx::PxShape* m_pBox_Shape;				// å`èÛ (éläp)
 };

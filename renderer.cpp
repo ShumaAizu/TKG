@@ -14,12 +14,14 @@
 #include "object.h"
 #include "debugproc.h"
 #include "fade.h"
+#include "myimgui.h"
+#include "scene.h"
 #include "batchingeffect.h"
 
 //=============================================================================
 // マクロ定義
 //=============================================================================
-#define MAX_MTPOLYGON_MUL		(0.525f)	// ポリゴンサイズの倍率の最大
+#define MAX_MTPOLYGON_MUL		(0.5125f)	// ポリゴンサイズの倍率の最大
 #define DEFAULT_MTPOLYGON_MUL	(0.5f)		// ポリゴンサイズの倍率のデフォルト
 
 //=============================================================================
@@ -246,6 +248,8 @@ HRESULT CRenderer::Init(HWND hWnd, BOOL bWindow)
 	// 頂点バッファのアンロック
 	m_pVtxBuffMT->Unlock();
 
+	m_isEnableFeedback = false;
+
 	return S_OK;
 }
 
@@ -344,6 +348,15 @@ void CRenderer::Draw(void)
 		// フィードバックエフェクトの描画
 		SetFeedback();
 
+		if (pManager->GetMode() == CScene::MODE_TESTSCENE)
+		{
+			// ImGuiの描画
+			if (pImGui != nullptr)
+			{
+				pImGui->Draw();
+			}
+		}
+
 		// デバッグ表示の描画
 		CDebugProc::Draw();
 
@@ -382,7 +395,7 @@ void CRenderer::SetFeedback(void)
 	// レンダリングターゲット用テクスチャのクリア
 	m_pD3DDevice->Clear(0, nullptr,
 		(D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER),
-		D3DCOLOR_RGBA(32, 0, 32, 255), 1.0f, 0);
+		D3DCOLOR_RGBA(0, 0, 0, 0), 1.0f, 0);
 
 	// オブジェクトの描画
 	CObject::DrawAll();

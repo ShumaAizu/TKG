@@ -19,6 +19,7 @@
 #include "objectloader.h"
 
 #include "object3D.h"
+#include "objectX.h"
 #include "batchingeffect.h"
 #include "ui.h"
 #include "fade.h"
@@ -31,7 +32,14 @@
 #include "gimmick.h"
 #include "rotationgimmick.h"
 
+#include "rotation_field.h"
+
 #include "ball.h"
+#include "effect_cylinder.h"
+#include "cylinder_wall.h"
+
+#include "sortingbox.h"
+#include "color_type.h"
 
 #include <vector>
 #include <string>
@@ -40,10 +48,10 @@
 // マクロ定義
 //*****************************************************************************
 #define SAVE_COOLTIME		(5000)			// 保存クールタイム
-#define FIELD_RADIUSIN		(3750.0f)		// フィールドの広さ (内径)
-#define FIELD_RADIUSOUT		(4500.0f)		// フィールドの広さ (外径)
-#define STARRANGE_RADIUS	(750000.0f)		// 星と中心との距離の半径
 #define VIEW_TUTORIAL_TIME	(600)			// チュートリアル表示時間
+#define TIME_LIMIT			(60)			// 制限時間
+#define MIDDLETIME			(45)			// 真ん中ライン
+#define LASTSPURT			(15)			// ラストスパートライン
 
 //=============================================================================
 // コンストラクタ (オーバーロード)
@@ -51,12 +59,12 @@
 CGame::CGame(int nPriority) : CScene(MODE::MODE_GAME, nPriority)
 {
 	// メンバ変数クリア
-	m_pRotationGimmick = nullptr;
 	m_pPlayer = nullptr;
 	m_pObjectLoader = nullptr;
 	m_pTutorial = nullptr;
 	m_pScore = nullptr;
 	m_nCntTutorial = 0;
+	m_nSelect = 0;
 }
 
 //=============================================================================
@@ -72,6 +80,10 @@ CGame::~CGame()
 //=============================================================================
 HRESULT CGame::Init(void)
 {
+	// マネージャー取得
+	CManager* pManager = CManager::GetInstance();
+	CSound* pSound = pManager->GetSound();
+
 	// オブジェクトローダーのインスタンスを生成
 	if (m_pObjectLoader == nullptr)
 	{
@@ -83,27 +95,73 @@ HRESULT CGame::Init(void)
 		return -1;
 	}
 
-	m_pScore = CScore::Create(D3DXVECTOR3(17.5f, 650.0f, 0.0f), COLOR_WHITE, 35.0f, 70.0f, 75);
+	CSortingBox::Create(D3DXVECTOR3(0.0f, -1675.0f, 5350.0f), INIT_D3DXVEC3, COLOR_TYPE_WHITE);
+	CSortingBox::Create(D3DXVECTOR3(0.0f, -1675.0f, -5350.0f), D3DXVECTOR3(0.0f, D3DX_PI, 0.0f), COLOR_TYPE_WHITE);
+	CSortingBox::Create(D3DXVECTOR3(5350.0f, -1675.0f, 0.0f), D3DXVECTOR3(0.0f, D3DX_PI * 0.5f, 0.0f), COLOR_TYPE_RED);
+	CSortingBox::Create(D3DXVECTOR3(-5350.0f, -1675.0f, 0.0f), D3DXVECTOR3(0.0f, D3DX_PI * -0.5f, 0.0f), COLOR_TYPE_RED);
 
-	CUI::Create(D3DXVECTOR3(1152.0f, 64.0f, 0.0f), D3DXVECTOR3(0.0f, 0.0f, D3DX_PI), 128.0f, 64.0f, "data//TEXTURE//title000.png");
+	//m_pScore = CScore::Create(D3DXVECTOR3(17.5f, 650.0f, 0.0f), COLOR_WHITE, 35.0f, 70.0f, 75);
 
-	CTimer::Create(D3DXVECTOR3(500.0f, 64.0f, 0.0f), COLOR_WHITE, 70.0f, 140.0f);
+	// CUI::Create(D3DXVECTOR3(1152.0f, 64.0f, 0.0f), D3DXVECTOR3(0.0f, 0.0f, D3DX_PI), 128.0f, 64.0f, "data//TEXTURE//title000.png");
 
-	//CGimmick::Create(INIT_D3DXVEC3, INIT_D3DXVEC3, "data//MODEL//building000.x");
+	m_pTimer = CTimer::Create(D3DXVECTOR3(500.0f, 64.0f, 0.0f), D3DXCOLOR(0.75f, 0.0f, 0.0f, 1.0f), 70.0f, 140.0f);
+	m_pTimer->SetTimer(TIME_LIMIT);
 
-	m_pRotationGimmick = CRotationGimmick::Create(D3DXVECTOR3(0.0f, -50.0f, 0.0f), D3DXVECTOR3(0.0f, 0.0f, D3DX_PI * 0.5f), 75.0f, 250.0f, 75.0f, "data//MODEL//TestBox000.x");
+	CRotationField::Create(D3DXVECTOR3(0.0f, 500.0f, 0.0f), INIT_D3DXVEC3, 2500.0f, 2500.0f, "data//TEXTURE//field002x.jpg");
 
-	//CRotationGimmick::Create(D3DXVECTOR3(0.0f, -50.0f, -0.0f), D3DXVECTOR3(0.0f, D3DX_PI * 0.5f, 0.0f), 75.0f, 250.0f, 75.0f, "data//MODEL//TestBox000.x");
+	CCylinderWall::Create(D3DXVECTOR3(0.0f, 15000.0f, 0.0f), INIT_D3DXVEC3, D3DXCOLOR(1.0f, 1.0f, 1.0f, 0.25f),
+		15000.0f, 50000.0f, 16, 2, "data//TEXTURE//wall000.jpg");
 
-	CGimmick::Create(D3DXVECTOR3(0.0f, 0.0f, -150.0f), INIT_D3DXVEC3, "data//MODEL//button000.x");
-
-	for (int nCnt = 0; nCnt < 150; nCnt++)
+	for (int nCnt = 0; nCnt < 10; nCnt++)
 	{
-		CBall::Create(D3DXVECTOR3(150.0f, 250.0f, 0.0f), 10.0f, 10.0f, 10.0f);
+		D3DXVECTOR3 posBall = INIT_D3DXVEC3;
+		posBall.x = (float)(rand() % 4500 - 2250);
+		posBall.y = 2500.0f;
+		posBall.z = (float)(rand() % 4500 - 2250);
+
+		CBall::Create(posBall, 100.0f);
 	}
 
-	CManager* pManager = CManager::GetInstance();
 	m_pObjectLoader->Load("data//SCRIPTS//Test000.txt");
+	m_pObjectLoader->Load("data//SCRIPTS//Stage000.txt");
+
+	// オブジェクト探索
+	CObject* pObject = nullptr;
+	CObject* pObjectNext = nullptr;
+	CRotationGimmick* pRotGimmick = nullptr;
+
+	for (int nCntPriority = 0; nCntPriority < PRIORITY_MAX; nCntPriority++)
+	{
+		// 先頭オブジェクト取得
+		pObject = CObject::GetTop(nCntPriority);
+
+		while (pObject != nullptr)
+		{// オブジェクトが消えるまでループ
+			pObjectNext = pObject->GetNext();
+
+			if (pObject->GetType() != CObject::TYPE_GIMMICK)
+			{// 回転ギミックじゃなかったらスキップ
+				pObject = pObjectNext;
+				continue;
+			}
+
+			// ギミックだったらキャスト
+			pRotGimmick = static_cast<CRotationGimmick*>(pObject);
+
+			// 登録
+			m_vpRotGimmick.push_back(pRotGimmick);
+
+			// 次のオブジェクトへ
+			pObject = pObjectNext;
+		}
+	}
+
+	//// フィードバックエフェクト
+	//CManager* pManager = CManager::GetInstance();
+	//pManager->GetRenderer()->SetEnableFeedback(true);
+
+	pManager->SetNumScore(0);
+	pSound->Play(CSound::SOUND_LABEL_GAME_BGM_000);
 
 	return S_OK;
 }
@@ -125,6 +183,9 @@ void CGame::Uninit(void)
 		m_pObjectLoader = nullptr;
 	}
 
+	// 配列開放
+	m_vpRotGimmick.clear();
+
 	// エフェクトリセット
 	pManager->GetBatchingEffect()->Reset();
 
@@ -141,22 +202,76 @@ void CGame::Update(void)
 	CManager* pManager = CManager::GetInstance();
 	CInputKeyboard* pInputKeyboard = pManager->GetInputKeyboard();
 	CInputJoypad* pInputJoypad = pManager->GetInputJoypad();
+	CSound* pSound = pManager->GetSound();
 
-	if (pInputKeyboard->GetTrigger(DIK_BACK) == true)
-	{// バックスペースでリセット
-		pManager->SetMode(MODE_GAME);
+	static int nRandCounter = rand() % 60 + 60;
+
+	nRandCounter--;
+	if (nRandCounter < 0)
+	{
+		int nNumTimer = m_pTimer->GetTimer();
+
+		if (nNumTimer < LASTSPURT)
+		{
+			nRandCounter = rand() % 30 + 30;
+		}
+		else if (nNumTimer < MIDDLETIME)
+		{
+			nRandCounter = rand() % 45 + 45;
+		}
+		else
+		{
+			nRandCounter = rand() % 60 + 60;
+		}
+
+		D3DXVECTOR3 posBall = INIT_D3DXVEC3;
+		posBall.x = (float)(rand() % 4500 - 2250);
+		posBall.y = 2500.0f;
+		posBall.z = (float)(rand() % 4500 - 2250);
+
+		CBall::Create(posBall, 100.0f);
+		pSound->Play(CSound::SOUND_LABEL_SPAWN_SE_000);
 	}
 
-	m_pRotationGimmick->Move();
+	//if (pInputKeyboard->GetRepeat(DIK_TAB) == true)
+	//{
+	//	m_vpRotGimmick.at(m_nSelect)->SetColor(COLOR_WHITE);
 
-	if (pInputKeyboard->GetRepeat(DIK_F1) == true)
-	{
-		m_pScore->Add(-1);
-	}
+	//	if (m_nSelect > 0)
+	//	{
+	//		m_nSelect--;
+	//	}
+	//}
 
-	if (pInputKeyboard->GetRepeat(DIK_F2) == true)
+	//if (pInputKeyboard->GetRepeat(DIK_SPACE) == true)
+	//{
+	//	m_vpRotGimmick.at(m_nSelect)->SetColor(COLOR_WHITE);
+
+	//	if (m_nSelect < m_vpRotGimmick.size() - 1)
+	//	{
+	//		m_nSelect++;
+	//	}
+	//}
+
+	//if (m_vpRotGimmick.at(m_nSelect) != nullptr)
+	//{
+	//	m_vpRotGimmick.at(m_nSelect)->SetColor(D3DXCOLOR(1.0f, 1.0f, 0.0f, 1.0f));
+	//	m_vpRotGimmick.at(m_nSelect)->Move();
+	//}
+
+	//if (pInputKeyboard->GetRepeat(DIK_F1) == true)
+	//{
+	//	m_pScore->Add(-1);
+	//}
+
+	//if (pInputKeyboard->GetRepeat(DIK_F2) == true)
+	//{
+	//	m_pScore->Add(1);
+	//}
+
+	if (m_pTimer->GetTimer() <= 0 && m_pTimer->GetTimerMs() <= 0)
 	{
-		m_pScore->Add(1);
+		pManager->GetFade()->Set(MODE_RESULT, COLOR_BLACK);
 	}
 	
 	// 終了条件
@@ -166,21 +281,23 @@ void CGame::Update(void)
 	case ENDFLAG::ENDFLAG_CLEAR:
 		pManager->GetFade()->Set(MODE_RESULT, COLOR_BLACK);
 		break;
-
-		// 失敗していたら
-	case ENDFLAG::ENDFLAG_FAILURE:
-		pManager->GetFade()->Set(MODE_RESULT, COLOR_BLACK);
-		break;
 	}
 
-	if ((pInputKeyboard->GetTrigger(DIK_RETURN) == true ||
-		pInputJoypad->GetTrigger(CInputJoypad::KEY_START) == true) &&
-		pManager->GetFade()->Get() == CFade::STATE::STATE_NONE)
-	{
-		pManager->GetFade()->Set(MODE_RESULT, COLOR_BLACK);
-	}
+	//if ((pInputKeyboard->GetTrigger(DIK_RETURN) == true ||
+	//	pInputJoypad->GetTrigger(CInputJoypad::KEY_START) == true) &&
+	//	pManager->GetFade()->Get() == CFade::STATE::STATE_NONE)
+	//{
+	//	pManager->GetFade()->Set(MODE_RESULT, COLOR_BLACK);
+	//}
 
 	CDebugProc::Print("GAME\n");
+
+#ifdef _DEBUG
+	if (pInputKeyboard->GetTrigger(DIK_BACK) == true)
+	{// バックスペースでリセット
+		pManager->SetMode(MODE_GAME);
+	}
+#endif
 }
 
 //=============================================================================

@@ -180,3 +180,23 @@ void CScore::Add(const int nValue)
 {
 	m_nNum += nValue;
 }
+
+//=============================================================================
+// 色設定
+//=============================================================================
+void CScore::SetColor(const D3DXCOLOR col)
+{
+	m_col = col;
+
+	// 色設定
+	for (int nCntNum = 0; nCntNum < MAX_NUM; nCntNum++)
+	{
+		if (m_apNumber[nCntNum] == NULL)
+		{// 使っていなければスキップ
+			continue;
+		}
+
+		// ナンバーの描画処理
+		m_apNumber[nCntNum]->SetColor(m_col);
+	}
+}

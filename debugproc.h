@@ -37,6 +37,7 @@ public:
 private:
 	static LPD3DXFONT m_pFont;					// フォントへのポインタ
 	static char m_aStrDebug[MAX_TEXT];			// 文字列(デバッグ情報)を格納するバッファ
+	static bool m_isVisible;					// 描画するかどうか
 };
 
 #endif // !_DEBUGPROC_H_

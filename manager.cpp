@@ -22,6 +22,7 @@
 #include "light.h"
 #include "ui.h"
 #include "fade.h"
+#include "myimgui.h"
 
 #include "objectloader.h"
 #include "player.h"
@@ -39,6 +40,7 @@
 #include "protocol_ranking.h"
 
 #include "meshring.h"
+#include "ringeffect.h"
 #include "model_particle.h"
 
 //*****************************************************************************
@@ -53,7 +55,7 @@
 //=============================================================================
 CManager::CManager()
 {
-	// 各変数クリア
+	// メンバ変数クリア
 	m_pRenderer = nullptr;
 	m_pInputKeyboard = nullptr;
 	m_pInputMouse = nullptr;
@@ -106,6 +108,7 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindow)
 	// マウスカーソルを非表示
 	ShowCursor(false);
 #endif
+
 
 	// Winsock初期化
 	WSADATA wsaData;
@@ -360,122 +363,36 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindow)
 		return -1;
 	}
 
+#ifdef _DEBUG
 	// 初期化処理
 	if (FAILED(m_pFade->Init(CScene::MODE_TESTSCENE, COLOR_WHITE)))
 	{// 失敗した場合
 		return -1;
 	}
+#else
+	// 初期化処理
+	if (FAILED(m_pFade->Init(CScene::MODE_TITLE, COLOR_WHITE)))
+	{// 失敗した場合
+		return -1;
+	}
+#endif
 
-	//D3DXVECTOR3 nor = D3DXVECTOR3(0.5f, 1.0f, 0.0f);
-	//D3DXVec3Normalize(&nor, &nor);
+	// ImGuiのインスタンスを生成
+	if (m_pImGui == nullptr)
+	{
+		m_pImGui = new CMyImGui;
+	}
 
-	//// 平面を追加
-	//m_pPxScene->addActor(*physx::PxCreatePlane(
-	//	*m_pPhysics, physx::PxPlane(nor.x, nor.y, nor.z, 0),
-	//	*m_pPhysics->createMaterial(0.5f, 0.5f, 0.5f))
-	//);
+	if (m_pImGui == nullptr)
+	{// 生成に失敗していたら
+		return -1;
+	}
 
-	//nor = D3DXVECTOR3(-0.5f, 1.0f, 0.0f);
-	//D3DXVec3Normalize(&nor, &nor);
-
-	//// 平面を追加
-	//m_pPxScene->addActor(*physx::PxCreatePlane(
-	//	*m_pPhysics, physx::PxPlane(nor.x, nor.y, nor.z, 0),
-	//	*m_pPhysics->createMaterial(0.5f, 0.5f, 0.5f))
-	//);
-
-	//nor = D3DXVECTOR3(0.0f, 1.0f, 0.5f);
-	//D3DXVec3Normalize(&nor, &nor);
-
-	//// 平面を追加
-	//m_pPxScene->addActor(*physx::PxCreatePlane(
-	//	*m_pPhysics, physx::PxPlane(nor.x, nor.y, nor.z, 0),
-	//	*m_pPhysics->createMaterial(0.5f, 0.5f, 0.5f))
-	//);
-
-	//nor = D3DXVECTOR3(0.0f, 1.0f, -0.5f);
-	//D3DXVec3Normalize(&nor, &nor);
-
-	//// 平面を追加
-	//m_pPxScene->addActor(*physx::PxCreatePlane(
-	//	*m_pPhysics, physx::PxPlane(nor.x, nor.y, nor.z, 0),
-	//	*m_pPhysics->createMaterial(0.5f, 0.5f, 0.5f))
-	//);
-
-	//nor = D3DXVECTOR3(1.0f, 0.0f, 0.0f);
-	//D3DXVec3Normalize(&nor, &nor);
-
-	//// 平面を追加
-	//m_pPxScene->addActor(*physx::PxCreatePlane(
-	//	*m_pPhysics, physx::PxPlane(nor.x, nor.y, nor.z, 250),
-	//	*m_pPhysics->createMaterial(0.5f, 0.5f, 0.5f))
-	//);
-
-	//nor = D3DXVECTOR3(-1.0f, 0.0f, 0.0f);
-	//D3DXVec3Normalize(&nor, &nor);
-
-	//// 平面を追加
-	//m_pPxScene->addActor(*physx::PxCreatePlane(
-	//	*m_pPhysics, physx::PxPlane(nor.x, nor.y, nor.z, 250),
-	//	*m_pPhysics->createMaterial(0.5f, 0.5f, 0.5f))
-	//);
-
-	//nor = D3DXVECTOR3(0.0f, 0.0f, 1.0f);
-	//D3DXVec3Normalize(&nor, &nor);
-
-	//// 平面を追加
-	//m_pPxScene->addActor(*physx::PxCreatePlane(
-	//	*m_pPhysics, physx::PxPlane(nor.x, nor.y, nor.z, 250),
-	//	*m_pPhysics->createMaterial(0.5f, 0.5f, 0.5f))
-	//);
-
-	//nor = D3DXVECTOR3(0.0f, 0.0f, -1.0f);
-	//D3DXVec3Normalize(&nor, &nor);
-
-	//// 平面を追加
-	//m_pPxScene->addActor(*physx::PxCreatePlane(
-	//	*m_pPhysics, physx::PxPlane(nor.x, nor.y, nor.z, 250),
-	//	*m_pPhysics->createMaterial(0.5f, 0.5f, 0.5f))
-	//);
-
-	//// 絶対に動くことのない(静的)剛体を作成
-	//physx::PxRigidDynamic* rigid_static
-	//	= m_pPhysics->createRigidDynamic(physx::PxTransform(physx::PxIdentity));
-	//// 形状(Box)を作成
-	//physx::PxShape* box_shape
-	//	= m_pPhysics->createShape(
-	//		// Boxの大きさ
-	//		physx::PxBoxGeometry(250.0f, 10.0f, 250.0f),
-	//		// 摩擦係数と反発係数の設定
-	//		*m_pPhysics->createMaterial(0.5f, 0.5f, 0.5f)
-	//	);
-	//// 形状のローカル座標を設定
-	//box_shape->setLocalPose(physx::PxTransform(physx::PxIdentity));
-	//// 形状を紐づけ
-	//rigid_static->attachShape(*box_shape);
-	//rigid_static->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true);
-	//// 剛体を空間に追加
-	//m_pPxScene->addActor(*rigid_static);
-
-	//// 動かすことのできる(動的)剛体を作成
-	//physx::PxRigidDynamic* rigid_dynamic
-	//	= m_pPhysics->createRigidDynamic(physx::PxTransform(physx::PxIdentity));
-	//// 形状(Sphere)を作成
-	//physx::PxShape* sphere_shape
-	//	= m_pPhysics->createShape(
-	//		// Sphereの大きさ
-	//		physx::PxSphereGeometry(1.0f),
-	//		// 摩擦係数と反発係数の設定
-	//		*m_pPhysics->createMaterial(0.5f, 0.5f, 0.5f)
-	//	);
-	//// 形状を紐づけ
-	//sphere_shape->setLocalPose(physx::PxTransform(0.0f, 50.0f, 0.0f));
-	//rigid_dynamic->attachShape(*sphere_shape);
-
-	//// 剛体を空間に追加
-	//m_pPxScene->addActor(*rigid_dynamic);
-
-	//rigid_dynamic->addForce(physx::PxVec3(0, 10, 0), physx::PxForceMode::eIMPULSE);
+	// 初期化処理
+	if (FAILED(m_pImGui->Init(hWnd)))
+	{// 失敗した場合
+		return -1;
+	}
 
 	// デバッグ表示の初期化
 	CDebugProc::Init();
@@ -510,6 +427,16 @@ void CManager::Uninit(void)
 		transport->release();
 	}
 	m_pFoundation->release();
+
+	if (m_pImGui != nullptr)
+	{// ImGuiを生成していたなら
+		// 終了処理
+		m_pImGui->Uninit();
+
+		// 開放
+		delete m_pImGui;
+		m_pImGui = nullptr;
+	}
 
 	if (m_pTcpClient != nullptr)
 	{// クライアントを生成していたなら
@@ -641,7 +568,7 @@ void CManager::Uninit(void)
 void CManager::Update(void)
 {
 	// シミュレーション速度を指定する
-	m_pPxScene->simulate(1.0f / 10.0f);
+	m_pPxScene->simulate(1.0f / 1.25f);
 
 	// PhysXの処理が終わるまで待つ
 	m_pPxScene->fetchResults(true);
@@ -683,20 +610,45 @@ void CManager::Update(void)
 		m_pRenderer->Update();
 	}
 
-	if (m_pInputKeyboard->GetTrigger(DIK_F5) == true)
+	if (GetMode() == CScene::MODE_TESTSCENE)
 	{
-		CModelParticle::Create(D3DXVECTOR3(0.0f, 150.0f, 0.0f), CModelParticle::TYPE::TYPE_SNOWFLAKE);
+		// ImGuiの更新
+		if (m_pImGui != nullptr)
+		{
+			m_pImGui->Update();
+		}
 	}
 
-	if (m_pInputKeyboard->GetTrigger(DIK_F6) == true)
+	//if (m_pInputKeyboard->GetTrigger(DIK_F5) == true)
+	//{
+	//	CModelParticle::Create(D3DXVECTOR3(0.0f, 150.0f, 0.0f), CModelParticle::TYPE::TYPE_SNOWFLAKE);
+	//}
+
+	//if (m_pInputKeyboard->GetTrigger(DIK_F6) == true)
+	//{
+	//	CModelParticle::Create(D3DXVECTOR3(0.0f, 150.0f, 0.0f), CModelParticle::TYPE::TYPE_STAR);
+	//}
+
+	//if (m_pInputKeyboard->GetTrigger(DIK_F7) == true)
+	//{
+	//	CRingEffect::Create(INIT_D3DXVEC3, INIT_D3DXVEC3, D3DXCOLOR(1.0f, 0.0f, 1.0f, 1.0f), 50.0f, 150.0f, 16, "data//TEXTURE//gradation100.jpg");
+	//	CRingEffect::Create(D3DXVECTOR3(0.0f, 150.0f, 150.0f), D3DXVECTOR3(D3DX_PI * -0.25f, 0.0f, 0.0f), D3DXCOLOR(1.0f, 1.0f, 0.0f, 1.0f), 50.0f, 150.0f, 16, "data//TEXTURE//gradation100.jpg");
+	//	//CRingEffect::Create(D3DXVECTOR3(150.0f, 150.0f, 150.0f), D3DXVECTOR3(D3DX_PI * -0.5f, 0.0f, 0.0f), D3DXCOLOR(0.0f, 1.0f, 1.0f, 1.0f), 50.0f, 150.0f, 16, "data//TEXTURE//gradation100.jpg");
+	//}
+
+#ifdef _DEBUG
+	if (m_pInputKeyboard->GetTrigger(DIK_F5) == true && GetMode() != CScene::MODE_TESTSCENE)
 	{
-		CModelParticle::Create(D3DXVECTOR3(0.0f, 150.0f, 0.0f), CModelParticle::TYPE::TYPE_STAR);
+		m_pFade->Set(CScene::MODE_TESTSCENE, COLOR_BLACK);
+	}
+#endif
+
+	if (m_nScore < 0)
+	{
+		m_nScore = 0;
 	}
 
-	if (m_pInputKeyboard->GetTrigger(DIK_F7) == true)
-	{
-		CModelParticle::Create(D3DXVECTOR3(0.0f, 150.0f, 0.0f), CModelParticle::TYPE::TYPE_EARTH);
-	}
+	CDebugProc::Print("Score : %d\n", m_nScore);
 
 	// ランキング機能の仮置き
 	RankingTest();
@@ -729,8 +681,8 @@ CManager* CManager::GetInstance(void)
 //=============================================================================
 void CManager::SetMode(CScene::MODE mode)
 {
-	//// サウンドの停止
-	//m_pSound->Stop();
+	// サウンドの停止
+	m_pSound->Stop();
 
 	// 現在のモードの破棄
 	if (m_pScene != nullptr)
@@ -752,7 +704,9 @@ void CManager::SetMode(CScene::MODE mode)
 //=============================================================================
 CScene::MODE CManager::GetMode(void)
 {
-	return m_pScene->GetMode();
+	CScene::MODE mode = m_pScene->GetMode();
+
+	return mode;
 }
 
 //=============================================================================

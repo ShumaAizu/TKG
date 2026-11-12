@@ -13,6 +13,8 @@
 #include "texture.h"
 #include "object.h"
 #include "input.h"
+#include "model.h"
+#include "game.h"
 
 //=============================================================================
 // 生成
@@ -107,19 +109,17 @@ HRESULT CRotationGimmick::Init(const D3DXVECTOR3 pos,
 	physx::PxVec3 Position = physx::PxVec3(pos.x, pos.y, pos.z);
 
 	D3DXQUATERNION quat;
-	D3DXQuaternionIdentity(&quat);
+	D3DXQuaternionRotationYawPitchRoll(&quat, rot.y, rot.x, rot.z);
 
 	physx::PxQuat Quat = physx::PxQuat(quat.x, quat.y, quat.z, quat.w);
 	physx::PxTransform pose = physx::PxTransform(Position, Quat);
 
 	// キネマティック化
 	m_pRigid_Dynamic->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true);
-	m_pRigid_Dynamic->setKinematicTarget(pose);
-
-	m_pRigid_Dynamic->setGlobalPose(pose);
 
 	// 剛体を空間に追加
 	pPxScene->addActor(*m_pRigid_Dynamic);
+	m_pRigid_Dynamic->setKinematicTarget(pose);
 
 	m_type = TYPE_ROTATION;
 
@@ -167,22 +167,35 @@ void CRotationGimmick::Move(void)
 	// デバイス取得
 	CManager* pManager = CManager::GetInstance();
 	CInputKeyboard* pInputKeyboard = pManager->GetInputKeyboard();
+	CInputJoypad* pInputJoypad = pManager->GetInputJoypad();
 
 	D3DXVECTOR3 pos = GetPosition();
 	D3DXVECTOR3 rot = GetRotation();
 
 	//rot.z += -0.01f;
 
-	if (pInputKeyboard->GetPress(DIK_F3) == true)
+	if (pInputKeyboard->GetPress(DIK_A) == true || pInputJoypad->GetPress(CInputJoypad::KEY_LEFT_SHOULDER))
 	{
 		//pos.x += 10.0f;
 		rot.z += -0.01f;
 	}
 
-	if (pInputKeyboard->GetPress(DIK_F2) == true)
+	if (pInputKeyboard->GetPress(DIK_D) == true || pInputJoypad->GetPress(CInputJoypad::KEY_RIGHT_SHOULDER))
 	{
 		//pos.x += -10.0f;
 		rot.z += 0.01f;
+	}
+
+	if (pInputKeyboard->GetPress(DIK_W) == true || pInputJoypad->GetPress(CInputJoypad::KEY_LEFT_SHOULDER))
+	{
+		//pos.x += 10.0f;
+		rot.x += -0.01f;
+	}
+
+	if (pInputKeyboard->GetPress(DIK_S) == true || pInputJoypad->GetPress(CInputJoypad::KEY_RIGHT_SHOULDER))
+	{
+		//pos.x += -10.0f;
+		rot.x += 0.01f;
 	}
 
 	rot.z = NumCirculation(rot.z, -D3DX_PI, D3DX_PI);
@@ -196,7 +209,6 @@ void CRotationGimmick::Move(void)
 	physx::PxTransform pose = physx::PxTransform(Position, Quat);
 
 	m_pRigid_Dynamic->setKinematicTarget(pose);
-	m_pRigid_Dynamic->setGlobalPose(pose);
 
 	SetPosition(pos);
 	SetRotation(rot);
@@ -279,4 +291,12 @@ bool CRotationGimmick::Collision(D3DXVECTOR3& pos, float fRadius)
 
 	// 衝突判定情報を返す
 	return isCollision;
+}
+
+//=============================================================================
+// 色変更
+//=============================================================================
+void CRotationGimmick::SetColor(const D3DXCOLOR col)
+{
+	m_pModel->SetColor(col);
 }

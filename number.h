@@ -44,6 +44,7 @@ public:
 	void SetSize(const float fWidth, const float fHeight);
 	D3DXVECTOR2 GetSize(void);
 	float GetLength(void) { return m_fLength; }
+	void SetColor(const D3DXCOLOR col);
 	void SetNum(const int nNumber);
 
 private:

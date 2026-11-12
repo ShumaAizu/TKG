@@ -78,14 +78,12 @@ HRESULT CSound::Init(HWND hWnd)
 
 	SOUNDINFO aSoundInfo[SOUND_LABEL_MAX] =
 	{
-		{ "data/SOUND/BGM/TITLE_BGM_000.wav", -1 },
+		{ "data/SOUND/BGM/title_bgm_000.wav", -1 },
 		{ "data/SOUND/BGM/game_bgm_000.wav", -1 },
-		{ "data/SOUND/BGM/RESULT_BGM_000.wav", -1 },
-		{ "data/SOUND/SE/SELECT_SE_000.wav", 0 },
-		{ "data/SOUND/SE/SELECT_SE_001.wav", 0 },
-		{ "data/SOUND/SE/absorption_se_000.wav", 0 },
-		{ "data/SOUND/SE/EXPLOSION_SE_000.wav", 0 },
-		{ "data/SOUND/SE/ACCELERATION_SE_000.wav", 0},
+		{ "data/SOUND/BGM/ranking_bgm_000.wav", -1 },
+		{ "data/SOUND/SE/start_se_000.wav", 0 },
+		{ "data/SOUND/SE/spawn_se_000.wav", 0 },
+		{ "data/SOUND/SE/shoot_se_000.wav", 0 },
 	};
 
 	for (int nCntSound = 0; nCntSound < SOUND_LABEL_MAX; nCntSound++)

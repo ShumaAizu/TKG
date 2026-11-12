@@ -31,10 +31,14 @@ public:
 		TYPE_NONE = 0,		// なにもない
 		TYPE_UI,			// UI
 		TYPE_PLAYER,		// プレイヤー
+		TYPE_BALL,			// ボール
 		TYPE_ITEM,			// アイテム
 		TYPE_FIELD,			// フィールド
+		TYPE_ROTATIONFIELD,	// 回転フィールド
 		TYPE_WALL,			// ウォール
 		TYPE_GIMMICK,		// ギミック
+		TYPE_SORTINGBOX,	// 仕分け箱
+		TYPE_GRASS,			// 草
 		TYPE_MAX			// 最大
 	}TYPE;
 
@@ -50,6 +54,7 @@ public:
 	static void ReleaseAll(void);
 	static void UpdateAll(void);
 	static void DrawAll(void);
+	static void DrawAllFeed(void);
 	static int GetNumAll(void) { return m_nNumAll; }
 	static CObject* GetObject(int nPriority, int nIdx) { return m_apObject[nPriority][nIdx]; }
 	static CObject* GetTop(const int nPriority) { return m_apTop[nPriority]; }
@@ -61,6 +66,7 @@ public:
 
 	void Delete(void);
 
+	void SetFeed(void) { m_isFeed = true; }
 	static bool GetFreeCamera(void) { return m_isFreeCamera; }
 	static void SetFreeCamera(bool isFreeCamera) { m_isFreeCamera = isFreeCamera; }
 	
@@ -81,6 +87,7 @@ private:
 	TYPE m_type;											// 種類
 	bool m_isDeath;											// 死亡フラグ
 
+	bool m_isFeed;											// フィードバックエフェクトの対象か
 	static bool m_isFreeCamera;								// 仮置きカメラモード
 };
 

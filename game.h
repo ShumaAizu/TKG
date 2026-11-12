@@ -15,6 +15,7 @@
 // インクルードヘッダー
 //*****************************************************************************
 #include "manager.h"
+#include <vector>
 
 //*****************************************************************************
 // 前方宣言
@@ -23,6 +24,7 @@ class CPlayer;				// プレイヤークラス
 class CObjectLoader;		// オブジェクトローダークラス
 class CUI;					// UIクラス
 class CScore;				// スコアクラス
+class CTimer;				// タイマークラス
 class CRotationGimmick;		// 回転ギミッククラス
 
 //*****************************************************************************
@@ -48,13 +50,15 @@ public:
 	CScore* GetScore(void) const { return m_pScore; }
 
 private:
-	CRotationGimmick* m_pRotationGimmick;		// 回転ギミックへのポインタ
-	CPlayer* m_pPlayer;							// プレイヤーへのポインタ
-	CObjectLoader* m_pObjectLoader;				// オブジェクトローダーへのポインタ
-	CUI* m_pTutorial;							// チュートリアルUIへのポインタ
-	CScore* m_pScore;							// スコアへのポインタ
-	int m_nCntTutorial;							// チュートリアルUIの消失カウント
-	bool m_isPause;								// ポーズ状態
+	std::vector<CRotationGimmick*> m_vpRotGimmick;		// 回転ギミックへのポインタ
+	CPlayer* m_pPlayer;									// プレイヤーへのポインタ
+	CObjectLoader* m_pObjectLoader;						// オブジェクトローダーへのポインタ
+	CUI* m_pTutorial;									// チュートリアルUIへのポインタ
+	CScore* m_pScore;									// スコアへのポインタ
+	CTimer* m_pTimer;									// タイマーへのポインタ
+	int m_nCntTutorial;									// チュートリアルUIの消失カウント
+	bool m_isPause;										// ポーズ状態
+	int m_nSelect;										// ギミック選択
 };
 
 #endif	// !_GAME_H_

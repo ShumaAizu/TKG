@@ -85,11 +85,11 @@ HRESULT CWall::Init(const D3DXVECTOR3 pos,
 	physx::PxScene* pPxScene = pManager->GetPxScene();
 
 	m_pRigid_Dynamic = pPhysics->createRigidDynamic(physx::PxTransform(physx::PxIdentity));
-	m_pBox_Shape = pPhysics->createShape(physx::PxBoxGeometry(fWidth, fHeight, 25.0f),
+	m_pBox_Shape = pPhysics->createShape(physx::PxBoxGeometry(fWidth, fHeight, 250.0f),
 		*pPhysics->createMaterial(0.5f, 0.5f, 0.5f));
 
 	physx::PxTransform Localpose = physx::PxTransform(physx::PxIdentity);
-	Localpose.p.z = 25.0f;
+	Localpose.p.z = 250.0f;
 
 	// 形状を紐づけ
 	m_pBox_Shape->setLocalPose(Localpose);
@@ -105,12 +105,11 @@ HRESULT CWall::Init(const D3DXVECTOR3 pos,
 
 	// キネマティック化
 	m_pRigid_Dynamic->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true);
-	m_pRigid_Dynamic->setKinematicTarget(pose);
-
-	m_pRigid_Dynamic->setGlobalPose(pose);
 
 	// 剛体を空間に追加
 	pPxScene->addActor(*m_pRigid_Dynamic);
+	m_pRigid_Dynamic->setKinematicTarget(pose);
+	m_pRigid_Dynamic->setGlobalPose(pose);
 
 	// 各種値設定
 	CObject3D::Init(pos, rot, fWidth, fHeight, 0.0f, pTexFile);
@@ -125,6 +124,10 @@ HRESULT CWall::Init(const D3DXVECTOR3 pos,
 //=============================================================================
 void CWall::Uninit(void)
 {
+	// 剛体の終了処理
+	m_pBox_Shape->release();
+	m_pRigid_Dynamic->release();
+
 	// 終了処理
 	CObject3D::Uninit();
 }

@@ -34,8 +34,10 @@ public:
 	void Draw(void) override;
 
 	void Move(void);
-
 	bool Collision(D3DXVECTOR3& pos, float fRadius);
+	void SetColor(const D3DXCOLOR col);
+	D3DXVECTOR3 GetSize(void) const { return D3DXVECTOR3(m_fWidth, m_fHeight, m_fDepth); }
+	CModel* GetModel(void) const { return m_pModel; }
 
 private:
 	physx::PxRigidDynamic* m_pRigid_Dynamic;	// ìÆìIçÑëÃ

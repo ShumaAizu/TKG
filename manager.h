@@ -84,6 +84,9 @@ public:
 
 	physx::PxPhysics* GetPhysics(void) { return m_pPhysics; }
 	physx::PxScene* GetPxScene(void) { return m_pPxScene; }
+	int GetNumScore(void) const { return m_nScore; }
+	void SetNumScore(const int nScore) { m_nScore = nScore; }
+	void AddNumScore(const int nValue) { m_nScore += nValue; }
 
 private:
 	CManager();
@@ -136,6 +139,8 @@ private:
 
 	// PVDと通信する際に必要
 	physx::PxPvd* m_pPvd;
+
+	int m_nScore;		// スコアの値
 };
 
 #endif

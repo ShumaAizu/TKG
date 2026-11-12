@@ -46,6 +46,19 @@ CTitle::~CTitle()
 //=============================================================================
 HRESULT CTitle::Init(void)
 {
+	// サウンドのインスタンス取得
+	CManager* pManager = CManager::GetInstance();
+	CSound* pSound = pManager->GetSound();
+
+	CUI::Create(D3DXVECTOR3(256.0f, 128.0f, 0.0f), D3DXVECTOR3(0.0f, 0.0f, D3DX_PI), 768.0f / 2, 256.0f / 2, "data//TEXTURE//title000.png");
+
+	CUI::Create(D3DXVECTOR3(SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT * 0.5f, 0.0f), D3DXVECTOR3(0.0f, 0.0f, D3DX_PI), 
+		SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT * 0.5f, "data//TEXTURE//tutorial000.jpg", 0);
+
+	CUI::Create(D3DXVECTOR3(640.0f, 660.0f, 0.0f), D3DXVECTOR3(0.0f, 0.0f, D3DX_PI), 768.0f / 2, 256.0f / 2, "data//TEXTURE//PressEnter000.png");
+
+	pSound->Play(CSound::SOUND_LABEL_RANKING_BGM_000);
+
 	return S_OK;
 }
 
@@ -68,11 +81,15 @@ void CTitle::Update(void)
 	CInputKeyboard* pInputKeyboard = pManager->GetInputKeyboard();
 	CInputJoypad* pInputJoypad = pManager->GetInputJoypad();
 
+	// サウンドのインスタンス取得
+	CSound* pSound = pManager->GetSound();
+
 	if ((pInputKeyboard->GetTrigger(DIK_RETURN) == true ||
 		pInputJoypad->GetTrigger(CInputJoypad::KEY_A) == true) &&
 		pManager->GetFade()->Get() == CFade::STATE::STATE_NONE)
 	{
 		pManager->GetFade()->Set(MODE_GAME, COLOR_BLACK);
+		pSound->Play(CSound::SOUND_LABEL_START_SE_000);
 	}
 
 	CDebugProc::Print("TITLE\n");

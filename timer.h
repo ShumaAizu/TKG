@@ -41,6 +41,9 @@ public:
 	void Update(void);
 	void Draw(void);
 
+	int GetTimer(void) const { return m_nTimer; }
+	int GetTimerMs(void) const { return m_nTimerMs; }
+	void SetTimer(const int nTimer) { m_nTimer = nTimer; }
 	void SetUse(const bool isUse);
 	void AddDigit(void);
 

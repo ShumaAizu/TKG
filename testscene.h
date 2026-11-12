@@ -49,6 +49,8 @@ public:
 	CScore* GetScore(void) const { return m_pScore; }
 
 private:
+	void SaveFile(const char* pSaveFileName);
+
 	std::vector<CRotationGimmick*> m_vpRotGimmick;		// 回転ギミックへのポインタ
 	CPlayer* m_pPlayer;									// プレイヤーへのポインタ
 	CObjectLoader* m_pObjectLoader;						// オブジェクトローダーへのポインタ

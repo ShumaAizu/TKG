@@ -18,7 +18,7 @@
 // マクロ定義
 //*****************************************************************************
 #define INIT_VECU				(D3DXVECTOR3(0.0f, 1.0f, 0.0f))	// ベクトル初期値
-#define CAMERAPOSR_DIS			(175.0f)						// 視点と注視点との距離
+#define CAMERAPOSR_DIS			(7500.0f)						// 視点と注視点との距離
 #define CAMERA_INERTIA			(0.115f)						// カメラ移動の慣性係数
 #define INITCAMERA_VECU			(D3DXVECTOR3(0.0f, 1.0f, 0.0f))	// カメラのベクトル初期値
 #define CAMERA_SPEED			(0.005f)						// カメラの移動速度
@@ -55,9 +55,9 @@ HRESULT CCamera::Init(void)
 	m_posV = D3DXVECTOR3(0.0f, 500.0f, -0.0f);
 	m_posR = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
 	m_vecU = INIT_VECU;
-	m_rot = D3DXVECTOR3(0.5f, D3DX_PI, 0.0f);
+	m_rot = D3DXVECTOR3(0.65f, D3DX_PI, 0.0f);
 	m_move = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
-	m_fRadiusVertical = WHEEL_DELTA * 4.5f;
+	m_fRadiusVertical = CAMERAPOSR_DIS;
 	m_fRadiusHorizontal = 0.0f;
 
 	return S_OK;
@@ -91,7 +91,7 @@ void CCamera::Update(void)
 	posV = GetPositionV();
 	posR = GetPositionR();
 	rot = GetRotation();
-
+#ifdef _DEBUG
 	if (pInputKeyboard->GetPress(DIK_LCONTROL) == true)
 	{
 		move = pInputMouse->GetMouseMove();
@@ -133,11 +133,11 @@ void CCamera::Update(void)
 		m_fRadiusVertical = WHEEL_DELTA;
 	}
 
-	if (m_fRadiusVertical > WHEEL_DELTA * 25)
+	if (m_fRadiusVertical > CAMERAPOSR_DIS)
 	{
-		m_fRadiusVertical = WHEEL_DELTA * 25;
+		m_fRadiusVertical = CAMERAPOSR_DIS;
 	}
-
+#endif
 	// 角度を補正
 	rot.x = AngleNormalize(rot.x);
 	rot.y = AngleNormalize(rot.y);

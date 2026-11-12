@@ -98,6 +98,7 @@ CObject3D::CObject3D(int nPriority) : CObject(nPriority)
 
 	m_pos = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
 	m_rot = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
+	m_vecNor = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
 	m_fWidth = 0.0f;
 	m_fHeight = 0.0f;
 	m_fDepth = 0.0f;
@@ -180,6 +181,8 @@ HRESULT CObject3D::Init(void)
 	pVtx[1].nor = norC;
 	pVtx[2].nor = norC;
 	pVtx[3].nor = -norB;
+
+	m_vecNor = -norB;
 
 	// 頂点カラーの設定
 	pVtx[0].col = D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f);
@@ -267,6 +270,8 @@ HRESULT CObject3D::Init(const D3DXVECTOR3 pos, const D3DXVECTOR3 rot, const floa
 	pVtx[2].nor = norC;
 	pVtx[3].nor = -norB;
 
+	m_vecNor = -norB;
+
 	// 頂点カラーの設定
 	pVtx[0].col = D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f);
 	pVtx[1].col = D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f);
@@ -291,10 +296,10 @@ HRESULT CObject3D::Init(const D3DXVECTOR3 pos, const D3DXVECTOR3 rot, const floa
 void CObject3D::Uninit(void)
 {
 	// 頂点バッファの破棄
-	if (m_pVtxBuff != NULL)
+	if (m_pVtxBuff != nullptr)
 	{
 		m_pVtxBuff->Release();
-		m_pVtxBuff = NULL;
+		m_pVtxBuff = nullptr;
 	}
 
 	// 開放
@@ -519,6 +524,26 @@ void CObject3D::SetColor(const D3DXCOLOR col)
 	pVtx[1].col = col;
 	pVtx[2].col = col;
 	pVtx[3].col = col;
+
+	// 頂点バッファのアンロック
+	m_pVtxBuff->Unlock();
+}
+
+//=============================================================================
+// UV変更処理
+//=============================================================================
+void CObject3D::SetUV(const D3DXVECTOR2 tex, const D3DXVECTOR2 tex2)
+{
+	VERTEX_3D* pVtx;			// 頂点情報へのポインタ
+
+	// 頂点バッファをロックし,頂点情報へのポインタを取得
+	m_pVtxBuff->Lock(0, 0, (void**)&pVtx, 0);
+
+	// テクスチャ座標の設定
+	pVtx[0].tex = D3DXVECTOR2(tex.x, tex.y);
+	pVtx[1].tex = D3DXVECTOR2(tex2.x, tex.y);
+	pVtx[2].tex = D3DXVECTOR2(tex.x, tex2.y);
+	pVtx[3].tex = D3DXVECTOR2(tex2.x, tex2.y);
 
 	// 頂点バッファのアンロック
 	m_pVtxBuff->Unlock();

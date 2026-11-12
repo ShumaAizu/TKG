@@ -21,7 +21,7 @@ class CNumber;
 //*****************************************************************************
 // マクロ定義
 //*****************************************************************************
-#define MAX_NUM		(3)		// 数値の桁数
+#define MAX_NUM		(4)		// 数値の桁数
 
 //*****************************************************************************
 // スコアクラス
@@ -39,6 +39,9 @@ public:
 	void Uninit(void);
 	void Update(void);
 	void Draw(void);
+
+	D3DXCOLOR GetColor(void) const { return m_col; }
+	void SetColor(const D3DXCOLOR col);
 
 	int Get(void) { return m_nNum; }
 	void Add(const int nValue);

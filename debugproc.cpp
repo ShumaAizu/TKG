@@ -19,6 +19,7 @@
 //=============================================================================
 LPD3DXFONT CDebugProc::m_pFont = NULL;					// フォントへのポインタ
 char CDebugProc::m_aStrDebug[MAX_TEXT] = {};			// 文字列(デバッグ情報)を格納するバッファ
+bool CDebugProc::m_isVisible = true;					// 描画するかどうか
 
 //=============================================================================
 // コンストラクタ
@@ -82,7 +83,14 @@ void CDebugProc::Uninit(void)
 //=============================================================================
 void CDebugProc::Update(void)
 {
+	// デバイス取得
+	CManager* pManager = CManager::GetInstance();
+	CInputKeyboard* pInputKeyboard = pManager->GetInputKeyboard();
 
+	if (pInputKeyboard->GetTrigger(DIK_F1) == true)
+	{
+		m_isVisible = m_isVisible ? false : true;
+	}
 }
 
 //=============================================================================
@@ -93,7 +101,10 @@ void CDebugProc::Draw(void)
 	RECT rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };
 
 	// テキストを描画
-	m_pFont->DrawText(NULL, &m_aStrDebug[0], -1, &rect, DT_LEFT, D3DCOLOR_RGBA(255, 0, 0, 255));
+	if (m_isVisible == true)
+	{
+		m_pFont->DrawText(NULL, &m_aStrDebug[0], -1, &rect, DT_LEFT, D3DCOLOR_RGBA(255, 0, 0, 255));
+	}
 
 	// デバッグ情報バッファのクリア
 	memset(&m_aStrDebug[0], 0, sizeof m_aStrDebug);

@@ -91,7 +91,6 @@ HRESULT CModelParticle::Init(const D3DXVECTOR3 pos, const TYPE type)
 		"data//MODEL//earth000.x"
 	};
 
-
 	//m_pos = pos;
 	m_nLife = 180;
 

@@ -12,6 +12,13 @@
 // インクルードヘッダー
 //*****************************************************************************
 #include "manager.h"
+#include <vector>
+
+//*****************************************************************************
+// 前方宣言
+//*****************************************************************************
+class CNumber;		// 数字クラス
+class CScore;		// スコアクラス
 
 //*****************************************************************************
 // マクロ定義
@@ -31,8 +38,13 @@ public:
 	void Update(void) override;
 	void Draw(void) override;
 
+	void GetRanking(void);
+	void SetRanking(void);
+
 private:
-	int m_nFadeCounter;		// 画面遷移カウント
+	std::vector<CNumber*> m_vpNumber;	// 順位表示
+	CScore* m_pScore;					// スコアクラス
+	int m_nFadeCounter;					// 画面遷移カウント
 };
 
 #endif	// !_RESULT_H_

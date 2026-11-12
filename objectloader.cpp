@@ -11,9 +11,12 @@
 #include "objectloader.h"
 #include "objectX.h"
 #include "player.h"
+#include "ball.h"
 #include "item.h"
 #include "field.h"
 #include "wall.h"
+#include "effect_wall.h"
+#include "rotationgimmick.h"
 #include <vector>
 
 //*****************************************************************************
@@ -141,6 +144,7 @@ HRESULT CObjectLoader::Load(const char* pFileName)
 		{// 壁配置情報読み込み
 			std::string textureFileName;
 			D3DXVECTOR3 pos = {}, rot = {};
+			D3DXVECTOR4 col = {};
 			float fWidth = 0.0f, fHeight = 0.0f;
 			int nIdx = 0, nType = 0;
 			while (true)
@@ -165,6 +169,12 @@ HRESULT CObjectLoader::Load(const char* pFileName)
 					rot = LoadVec3();
 				}
 
+				if (m_strIn.find("COL") != std::string::npos)
+				{// 色読み込み
+					m_strIn.erase(0, strlen("COL") + SPACE);
+					col = LoadVec4();
+				}
+
 				if (m_strIn.find("WIDTH") != std::string::npos)
 				{// 幅読み込み
 					m_strIn.erase(0, strlen("WIDTH") + SPACE);
@@ -182,7 +192,7 @@ HRESULT CObjectLoader::Load(const char* pFileName)
 					m_strIn.erase(0, strlen("END_WALLSET") + SPACE);
 
 					// 生成
-					CWall::Create(pos, rot, fWidth, fHeight, textureFileName.c_str());
+					CEffectWall::Create(pos, rot, D3DXCOLOR(col), fWidth, fHeight, textureFileName.c_str());
 					break;
 				}
 			}
@@ -232,6 +242,38 @@ HRESULT CObjectLoader::Load(const char* pFileName)
 			}
 		}
 
+		if (m_strIn.find("BALLSET") != std::string::npos)
+		{// ボール情報読み込み
+			D3DXVECTOR3 pos = {}, rot = {};
+			float fRadius = 0.0f;
+			int nIdx = 0, nType = 0;
+			while (true)
+			{
+				GetLine();
+
+				if (m_strIn.find("POS") != std::string::npos)
+				{// 位置読み込み
+					m_strIn.erase(0, strlen("POS") + SPACE);
+					pos = LoadVec3();
+				}
+
+				if (m_strIn.find("RADIUS") != std::string::npos)
+				{// 半径読み込み
+					m_strIn.erase(0, strlen("RADIUS") + SPACE);
+					fRadius = LoadFloat();
+				}
+
+				if (m_strIn.find("END_BALLSET") != std::string::npos)
+				{// 読み込み終了
+					m_strIn.erase(0, strlen("END_BALLSET") + SPACE);
+
+					// 生成
+					CBall::Create(pos, fRadius);
+					break;
+				}
+			}
+		}
+
 		if (m_strIn.find("ITEMSET") != std::string::npos)
 		{// アイテム情報読み込み
 			std::string modelFileName;
@@ -271,6 +313,63 @@ HRESULT CObjectLoader::Load(const char* pFileName)
 
 					// 生成
 					CItem::Create(pos, rot, fRadius, modelFileName.c_str());
+					break;
+				}
+			}
+		}
+
+		if (m_strIn.find("GIMMICKSET") != std::string::npos)
+		{// 回転ギミック配置情報読み込み
+			std::string modelFileName;
+			D3DXVECTOR3 pos = {}, rot = {};
+			float fWidth = 0.0f, fHeight = 0.0f, fDepth = 0.0f;
+			int nIdx = 0, nType = 0;
+			while (true)
+			{
+				GetLine();
+
+				if (m_strIn.find("MODEL_FILENAME") != std::string::npos)
+				{
+					m_strIn.erase(0, strlen("MODEL_FILENAME") + SPACE);
+					modelFileName = LoadStr();
+				}
+
+				if (m_strIn.find("POS") != std::string::npos)
+				{// 位置読み込み
+					m_strIn.erase(0, strlen("POS") + SPACE);
+					pos = LoadVec3();
+				}
+
+				if (m_strIn.find("ROT") != std::string::npos)
+				{// 向き読み込み
+					m_strIn.erase(0, strlen("ROT") + SPACE);
+					rot = LoadVec3();
+				}
+
+				if (m_strIn.find("WIDTH") != std::string::npos)
+				{// 幅読み込み
+					m_strIn.erase(0, strlen("WIDTH") + SPACE);
+					fWidth = LoadFloat();
+				}
+
+				if (m_strIn.find("HEIGHT") != std::string::npos)
+				{// 高さ読み込み
+					m_strIn.erase(0, strlen("HEIGHT") + SPACE);
+					fHeight = LoadFloat();
+				}
+
+				if (m_strIn.find("DEPTH") != std::string::npos)
+				{// 高さ読み込み
+					m_strIn.erase(0, strlen("DEPTH") + SPACE);
+					fDepth = LoadFloat();
+				}
+
+				if (m_strIn.find("END_GIMMICKSET") != std::string::npos)
+				{// 読み込み終了
+					m_strIn.erase(0, strlen("END_GIMMICKSET") + SPACE);
+
+					// 生成
+					CRotationGimmick::Create(pos, rot, fWidth, fHeight, fDepth, modelFileName.c_str());
 					break;
 				}
 			}
@@ -392,4 +491,21 @@ D3DXVECTOR3 CObjectLoader::LoadVec3(void)
 	sscanf(pBuff, "%f %f %f", &vec3.x, &vec3.y, &vec3.z);
 
 	return vec3;
+}
+
+//=============================================================================
+// Vector4型読み込み
+//=============================================================================
+D3DXVECTOR4 CObjectLoader::LoadVec4(void)
+{
+	// ローカル変数
+	D3DXVECTOR4 vec4;
+
+	// 型変換
+	const char* pBuff = m_strIn.c_str();
+
+	// 読み込み
+	sscanf(pBuff, "%f %f %f %f", &vec4.x, &vec4.y, &vec4.z, &vec4.w);
+
+	return vec4;
 }

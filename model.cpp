@@ -60,8 +60,8 @@ CModel::CModel()
 {
 	// 各変数クリア
 	m_vIdxTexture.clear();
-	m_pMesh = NULL;
-	m_pBuffMat = NULL;
+	m_pMesh = nullptr;
+	m_pBuffMat = nullptr;
 	m_dwNumMat = 0;
 	m_vtxMin = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
 	m_vtxMax = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
@@ -73,7 +73,9 @@ CModel::CModel()
 	m_posOffset = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
 	m_rot = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
 	m_rotOffset = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
-	m_pParent = NULL;
+	m_scl = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
+	m_col = D3DXCOLOR(0.0f, 0.0f, 0.0f, 0.0f);
+	m_pParent = nullptr;
 }
 
 //=============================================================================
@@ -98,6 +100,7 @@ HRESULT CModel::Init(void)
 	// 変数初期化
 	m_pos = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
 	m_rot = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
+	m_col = COLOR_WHITE;
 
 	BYTE* pVtxBuff;								// 頂点バッファへのポインタ
 
@@ -203,6 +206,8 @@ HRESULT CModel::Init(const D3DXVECTOR3 pos, const D3DXVECTOR3 rot, const char* p
 	// 変数初期化
 	m_pos = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
 	m_rot = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
+	m_col = COLOR_WHITE;
+	m_FileName = pFileName;
 
 	m_posOffset = pos;
 	m_rotOffset = rot;
@@ -340,6 +345,7 @@ void CModel::Draw(void)
 	D3DXMATRIX mtxRot, mtxTrans, mtxParent;		// 計算用マトリックス
 	D3DMATERIAL9 matDef;						// 現在のマテリアル保存用
 	D3DXMATERIAL* pMat;							// マテリアルデータへのポインタ
+	D3DXMATERIAL mat;							// マテリアル保持用
 
 	// ワールドマトリックスの初期化
 	D3DXMatrixIdentity(&m_mtxWorld);
@@ -377,8 +383,15 @@ void CModel::Draw(void)
 
 	for (int nCntMat = 0; nCntMat < (int)m_dwNumMat; nCntMat++)
 	{
+		mat = pMat[nCntMat];
+
+		mat.MatD3D.Diffuse.r = m_col.r;
+		mat.MatD3D.Diffuse.g = m_col.g;
+		mat.MatD3D.Diffuse.b = m_col.b;
+		mat.MatD3D.Diffuse.a = m_col.a;
+
 		// マテリアルの設定
-		pDevice->SetMaterial(&pMat[nCntMat].MatD3D);
+		pDevice->SetMaterial(&mat.MatD3D);
 
 		// テクスチャの設定
 		pDevice->SetTexture(0, pTexture->GetAddress(m_vIdxTexture.at(nCntMat)));
@@ -460,4 +473,12 @@ void CModel::SetParent(CModel* pModel)
 D3DXMATRIX CModel::GetMtxWorld(void) const
 {
 	return m_mtxWorld;
+}
+
+//=============================================================================
+// 色指定処理
+//=============================================================================
+void CModel::SetColor(const D3DXCOLOR col)
+{
+	m_col = col;
 }
