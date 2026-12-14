@@ -10,6 +10,7 @@
 //*****************************************************************************
 #include "main.h"
 #include "manager.h"
+#include "input_action.h"
 #include "object.h"
 #include "player.h"
 #include "renderer.h"
@@ -243,23 +244,23 @@ void CPlayer::Update(void)
 	m_posOld = m_pos;
 	m_vecAxisOld = m_vecAxis;
 
-	if (pInputKeyboard->GetPress(DIK_A) == true || pInputJoypad->GetPress(CInputJoypad::KEY::KEY_LEFT) == true)
-	{// Aキーが押された
+	if (CInputAction::GetPress(CInputAction::ACTION_LEFT))
+	{// 左が押された
 		KeyboardMove.x += -1.0f;
 	}
 
-	if (pInputKeyboard->GetPress(DIK_D) == true || pInputJoypad->GetPress(CInputJoypad::KEY::KEY_RIGHT) == true)
-	{// Dキーが押された
+	if (CInputAction::GetPress(CInputAction::ACTION_RIGHT))
+	{// 右が押された
 		KeyboardMove.x += 1.0f;
 	}
 
-	if (pInputKeyboard->GetPress(DIK_W) == true || pInputJoypad->GetPress(CInputJoypad::KEY::KEY_UP) == true)
-	{// Wキーが押された
+	if (CInputAction::GetPress(CInputAction::ACTION_UP))
+	{// 上が押された
 		KeyboardMove.z += 1.0f;
 	}
 
-	if (pInputKeyboard->GetPress(DIK_S) == true || pInputJoypad->GetPress(CInputJoypad::KEY::KEY_DOWN) == true)
-	{// Sキーが押された
+	if (CInputAction::GetPress(CInputAction::ACTION_DOWN))
+	{// 下が押された
 		KeyboardMove.z += -1.0f;
 	}
 
@@ -322,7 +323,7 @@ void CPlayer::Update(void)
 
 	CDebugProc::Print("前回の移動方向 = { %.2f %.2f %.2f }\n", KeyboardMoveOld.x, KeyboardMoveOld.y, KeyboardMoveOld.z);
 
-	if ((pInputKeyboard->GetTrigger(DIK_SPACE) == true || pInputJoypad->GetTrigger(CInputJoypad::KEY::KEY_A) == true) && m_bJump == false)
+	if (CInputAction::GetTrigger(CInputAction::ACTION_JUMP) && m_bJump == false)
 	{// スペースキーが押されたかつジャンプ状態じゃない
 		m_move.y = m_fRadius * 0.725f;
 		m_bJump = true;

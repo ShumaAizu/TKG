@@ -218,6 +218,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ball.cpp" />
+    <ClCompile Include="input_action.cpp" />
     <ClCompile Include="physics_world.cpp" />
     <ClCompile Include="physics_util.cpp" />
     <ClCompile Include="window.cpp" />
@@ -284,6 +285,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ball.h" />
+    <ClInclude Include="input_action.h" />
     <ClInclude Include="physics_world.h" />
     <ClInclude Include="physics_util.h" />
     <ClInclude Include="window.h" />

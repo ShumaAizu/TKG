@@ -36,6 +36,8 @@ public:
 	virtual void Uninit(void);
 	virtual void Update(void);
 	virtual void Draw(void);
+	void DrawWithWorld(const D3DXMATRIX& mtxWorld, const bool isNormalizeNormals = false);	// ワールドマトリックスを指定して描画
+	void DrawShadow(const D3DXMATRIX& mtxWorld, const D3DXPLANE& plane);					// 平面に落ちる影を描画
 
 	void SetPosition(const D3DXVECTOR3 pos);
 	D3DXVECTOR3 GetPosition(void) const;

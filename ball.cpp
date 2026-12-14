@@ -365,23 +365,12 @@ void CBall::Update(void)
 //=============================================================================
 void CBall::Draw(void)
 {
-	// デバイスの取得
-	CManager* pManager = CManager::GetInstance();
-	CRenderer* pRenderer = pManager->GetRenderer();
-	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
-	CTexture* pTexture = pManager->GetTextrue();
+	if (m_pModel == nullptr)
+	{
+		return;
+	}
 
 	D3DXMATRIX mtxRot, mtxTrans, mtxScale;		// 計算用マトリックス
-	D3DMATERIAL9 matDef;						// 現在のマテリアル保存用
-	D3DXMATERIAL* pMat;							// マテリアルデータへのポインタ
-
-	D3DXMATERIAL mat;							// マテリアル保持用
-
-	// 頂点法線正規化をオン
-	pDevice->SetRenderState(D3DRS_NORMALIZENORMALS, true);
-
-	// ライトをオフにする
-	//pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
 
 	// ワールドマトリックスの初期化
 	D3DXMatrixIdentity(&m_mtxWorld);
@@ -390,114 +379,49 @@ void CBall::Draw(void)
 	D3DXMatrixScaling(&mtxScale, m_scl.x, m_scl.y, m_scl.z);
 	D3DXMatrixMultiply(&m_mtxWorld, &m_mtxWorld, &mtxScale);
 
-	//// 回転軸における指定の回転角からクォータニオンを作成
-	//D3DXQuaternionRotationAxis(&m_quat, &m_vecAxis, m_fValueRot);
-
-	// クォータニオンから回転マトリックスを作成
+	// クォータニオンから回転マトリックスを作成し、向きを反映
 	D3DXMatrixRotationQuaternion(&mtxRot, &m_quat);
-
-	// 向きを反映
-	//D3DXMatrixMultiply(&m_mtxRot, &m_mtxRot, &mtxRot);
 	D3DXMatrixMultiply(&m_mtxWorld, &m_mtxWorld, &mtxRot);
 
 	// 位置を反映
 	D3DXMatrixTranslation(&mtxTrans, m_pos.x, m_pos.y, m_pos.z);
 	D3DXMatrixMultiply(&m_mtxWorld, &m_mtxWorld, &mtxTrans);
 
-	// ワールドマトリックスの設定
-	pDevice->SetTransform(D3DTS_WORLD, &m_mtxWorld);
+	// モデルの描画 (拡大しているので法線を正規化して描く)
+	m_pModel->DrawWithWorld(m_mtxWorld, true);
 
-	// 現在のマテリアルを取得
-	pDevice->GetMaterial(&matDef);
-
-	// 描画
-	m_pModel->Draw();
-
-	// 保存していたマテリアルを戻す
-	pDevice->SetMaterial(&matDef);
-
-	// ライトをオンにする
-	pDevice->SetRenderState(D3DRS_LIGHTING, TRUE);
-
-	// 頂点法線正規化をオフ
-	pDevice->SetRenderState(D3DRS_NORMALIZENORMALS, false);
-
-	// 影の描画用変数
-	D3DXMATRIX mtxShadow;		// シャドウマトリックス
-	D3DLIGHT9 light;			// ライトの情報
-	D3DXVECTOR4 posLight;		// ライトの位置
-	D3DXVECTOR3 pos, normal;	// 平面の点と法線ベクトル
-	D3DXPLANE plane;			// 平面の情報
-
-	// オブジェクト情報取得
-	CObject* pObject = nullptr;
-	CObject* pObjectNext = nullptr;
-	CRotationField* pField = nullptr;
-
-	for (int nCntPriority = 0; nCntPriority < PRIORITY_MAX; nCntPriority++)
-	{
-		// 先頭オブジェクト取得
-		pObject = CObject::GetTop(nCntPriority);
-
-		while (pObject != nullptr)
-		{// オブジェクトが消えるまでループ
-			pObjectNext = pObject->GetNext();
-
-			if (pObject->GetType() != CObject::TYPE_ROTATIONFIELD)
-			{// ギミックじゃなかったらスキップ
-				pObject = pObjectNext;
-				continue;
-			}
-
-			// ギミックだったらキャスト
-			pField = static_cast<CRotationField*>(pObject);
-			break;
-		}
-	}
-
-	if (m_isShoot == true || pField == nullptr)
-	{// 入った後と、影を落とす床が無いときは影を描かない
+	if (m_isShoot == true)
+	{// 入った後は影を描かない
 		return;
 	}
 
-	// ライトの位置を設定
-	pDevice->GetLight(0, &light);
-	posLight = D3DXVECTOR4(-light.Direction.x, -light.Direction.y, -light.Direction.z, 0.0f);
+	// 影を落とす床を探す
+	CRotationField* pField = nullptr;
 
-	// 平面情報を生成
-	pos = pField->GetPosition();		// 高さが0ならなんでもいい
-	normal = pField->GetNor();
-	D3DXPlaneFromPointNormal(&plane, &pos, &normal);
+	for (int nCntPriority = 0; nCntPriority < PRIORITY_MAX && pField == nullptr; nCntPriority++)
+	{
+		for (CObject* pObject = CObject::GetTop(nCntPriority); pObject != nullptr; pObject = pObject->GetNext())
+		{
+			if (pObject->GetType() == CObject::TYPE_ROTATIONFIELD)
+			{// 回転床だったらキャスト
+				pField = static_cast<CRotationField*>(pObject);
+				break;
+			}
+		}
+	}
 
-	// 現在のマテリアルを取得
-	pDevice->GetMaterial(&matDef);
+	if (pField == nullptr)
+	{// 床が無いときは影を描かない
+		return;
+	}
 
-	// 描画
-	D3DXMATRIX mtxRotOffSetModel, mtxTransOffSetModel;	// 計算用マトリックス
-	D3DXMATRIX mtxParent;								// 親のマトリックス
+	// 床の平面に影を描く
+	D3DXVECTOR3 posField = pField->GetPosition();
+	D3DXVECTOR3 norField = pField->GetNor();
+	D3DXPLANE plane;
+	D3DXPlaneFromPointNormal(&plane, &posField, &norField);
 
-	// ワールドマトリックスの初期化(デフォルトの値にする)
-	D3DXMatrixIdentity(&mtxShadow);
-
-	// シャドウマトリックスの生成
-	D3DXMatrixShadow(&mtxShadow, &posLight, &plane);
-	D3DXMatrixMultiply(&mtxShadow, &m_mtxWorld, &mtxShadow);
-
-	// パーツのワールドマトリックスを設定
-	pDevice->SetTransform(D3DTS_WORLD, &mtxShadow);
-
-	// 色を保存&影色である黒に設定
-	D3DXCOLOR colDef = m_pModel->GetColor();
-	m_pModel->SetColor(COLOR_BLACK);
-
-	// 描画
-	m_pModel->Draw();
-
-	// 保存しておいた色を戻し元通り
-	m_pModel->SetColor(colDef);
-
-	// 保存していたマテリアルを戻す
-	pDevice->SetMaterial(&matDef);
+	m_pModel->DrawShadow(m_mtxWorld, plane);
 }
 
 //=============================================================================

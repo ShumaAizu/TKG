@@ -10,6 +10,7 @@
 //*****************************************************************************
 #include "title.h"
 #include "input.h"
+#include "input_action.h"
 #include "ui.h"
 #include "sound.h"
 #include "debugproc.h"
@@ -78,14 +79,11 @@ void CTitle::Update(void)
 {
 	// 入力デバイス取得
 	CManager* pManager = CManager::GetInstance();
-	CInputKeyboard* pInputKeyboard = pManager->GetInputKeyboard();
-	CInputJoypad* pInputJoypad = pManager->GetInputJoypad();
 
 	// サウンドのインスタンス取得
 	CSound* pSound = pManager->GetSound();
 
-	if ((pInputKeyboard->GetTrigger(DIK_RETURN) == true ||
-		pInputJoypad->GetTrigger(CInputJoypad::KEY_A) == true) &&
+	if (CInputAction::GetTrigger(CInputAction::ACTION_DECIDE) &&
 		pManager->GetFade()->Get() == CFade::STATE::STATE_NONE)
 	{
 		pManager->GetFade()->Set(MODE_GAME, COLOR_BLACK);

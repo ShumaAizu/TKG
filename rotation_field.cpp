@@ -10,6 +10,7 @@
 //*****************************************************************************
 #include "rotation_field.h"
 #include "manager.h"
+#include "input_action.h"
 #include "physics_util.h"
 #include "renderer.h"
 #include "texture.h"
@@ -152,23 +153,23 @@ void CRotationField::Update(void)
 	// 入力
 	D3DXVECTOR3 KeyboardMove = { 0.0f, 0.0f, 0.0f };
 
-	if (pInputKeyboard->GetPress(DIK_A) == true || pInputJoypad->GetPress(CInputJoypad::KEY::KEY_LEFT) == true)
-	{// Aキーが押された
+	if (CInputAction::GetPress(CInputAction::ACTION_LEFT))
+	{// 左が押された
 		KeyboardMove.z += 1.0f;
 	}
 
-	if (pInputKeyboard->GetPress(DIK_D) == true || pInputJoypad->GetPress(CInputJoypad::KEY::KEY_RIGHT) == true)
-	{// Dキーが押された
+	if (CInputAction::GetPress(CInputAction::ACTION_RIGHT))
+	{// 右が押された
 		KeyboardMove.z += -1.0f;
 	}
 
-	if (pInputKeyboard->GetPress(DIK_W) == true || pInputJoypad->GetPress(CInputJoypad::KEY::KEY_UP) == true)
-	{// Wキーが押された
+	if (CInputAction::GetPress(CInputAction::ACTION_UP))
+	{// 上が押された
 		KeyboardMove.x += 1.0f;
 	}
 
-	if (pInputKeyboard->GetPress(DIK_S) == true || pInputJoypad->GetPress(CInputJoypad::KEY::KEY_DOWN) == true)
-	{// Sキーが押された
+	if (CInputAction::GetPress(CInputAction::ACTION_DOWN))
+	{// 下が押された
 		KeyboardMove.x += -1.0f;
 	}
 

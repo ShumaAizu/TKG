@@ -482,3 +482,55 @@ void CModel::SetColor(const D3DXCOLOR col)
 {
 	m_col = col;
 }
+
+//=============================================================================
+// ワールドマトリックスを指定して描画
+//=============================================================================
+void CModel::DrawWithWorld(const D3DXMATRIX& mtxWorld, const bool isNormalizeNormals)
+{
+	// デバイスの取得
+	LPDIRECT3DDEVICE9 pDevice = CManager::GetInstance()->GetRenderer()->GetDevice();
+
+	if (isNormalizeNormals)
+	{// 拡大縮小していても陰影が崩れないように頂点法線を正規化
+		pDevice->SetRenderState(D3DRS_NORMALIZENORMALS, TRUE);
+	}
+
+	// 親になるワールドマトリックスを設定して描画
+	pDevice->SetTransform(D3DTS_WORLD, &mtxWorld);
+	Draw();
+
+	if (isNormalizeNormals)
+	{
+		pDevice->SetRenderState(D3DRS_NORMALIZENORMALS, FALSE);
+	}
+}
+
+//=============================================================================
+// 平面に落ちる影を描画 (ライト0の向きから)
+//=============================================================================
+void CModel::DrawShadow(const D3DXMATRIX& mtxWorld, const D3DXPLANE& plane)
+{
+	// デバイスの取得
+	LPDIRECT3DDEVICE9 pDevice = CManager::GetInstance()->GetRenderer()->GetDevice();
+
+	// ライトの向きを取得 (w = 0 で平行光源として扱う)
+	D3DLIGHT9 light;
+	pDevice->GetLight(0, &light);
+	D3DXVECTOR4 posLight = D3DXVECTOR4(-light.Direction.x, -light.Direction.y, -light.Direction.z, 0.0f);
+
+	// シャドウマトリックスの生成
+	D3DXMATRIX mtxShadow;
+	D3DXMatrixShadow(&mtxShadow, &posLight, &plane);
+	D3DXMatrixMultiply(&mtxShadow, &mtxWorld, &mtxShadow);
+
+	// 色を保存し、影色である黒で描画
+	D3DXCOLOR colDef = m_col;
+	m_col = COLOR_BLACK;
+
+	pDevice->SetTransform(D3DTS_WORLD, &mtxShadow);
+	Draw();
+
+	// 保存しておいた色に戻す
+	m_col = colDef;
+}

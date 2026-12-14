@@ -10,6 +10,7 @@
 //*****************************************************************************
 #include "result.h"
 #include "input.h"
+#include "input_action.h"
 #include "ui.h"
 #include "fade.h"
 #include "batchingeffect.h"
@@ -118,8 +119,6 @@ void CResult::Update(void)
 {
 	// 入力デバイス取得
 	CManager* pManager = CManager::GetInstance();
-	CInputKeyboard* pInputKeyboard = pManager->GetInputKeyboard();
-	CInputJoypad* pInputJoypad = pManager->GetInputJoypad();
 
 	// サウンドのインスタンス取得
 	CSound* pSound = pManager->GetSound();
@@ -138,8 +137,7 @@ void CResult::Update(void)
 		m_vpNumber.at(nCntNum)->Update();
 	}
 
-	if ((pInputKeyboard->GetTrigger(DIK_RETURN) == true ||
-		pInputJoypad->GetTrigger(CInputJoypad::KEY_A) == true) &&
+	if (CInputAction::GetTrigger(CInputAction::ACTION_DECIDE) &&
 		pManager->GetFade()->Get() == CFade::STATE::STATE_NONE)
 	{
 		pManager->GetFade()->Set(MODE_TITLE, COLOR_BLACK);
