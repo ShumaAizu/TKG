@@ -86,31 +86,31 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <LinkIncremental>true</LinkIncremental>
-    <IncludePath>$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;C:\Program Files %28x86%29\Microsoft DirectX SDK %28June 2010%29\Include;$(IncludePath)</IncludePath>
+    <IncludePath>$(ProjectDir)src;$(ProjectDir)external\imgui;$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;C:\Program Files %28x86%29\Microsoft DirectX SDK %28June 2010%29\Include;$(IncludePath)</IncludePath>
     <LibraryPath>C:\Program Files %28x86%29\Microsoft DirectX SDK %28June 2010%29\Lib\x86;$(LibraryPath)</LibraryPath>
     <OutDir>$(SolutionDir)$(Configuration)\</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LinkIncremental>false</LinkIncremental>
-    <IncludePath>$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;C:\Program Files %28x86%29\Microsoft DirectX SDK %28June 2010%29\Include;$(IncludePath)</IncludePath>
+    <IncludePath>$(ProjectDir)src;$(ProjectDir)external\imgui;$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;C:\Program Files %28x86%29\Microsoft DirectX SDK %28June 2010%29\Include;$(IncludePath)</IncludePath>
     <LibraryPath>C:\Program Files %28x86%29\Microsoft DirectX SDK %28June 2010%29\Lib\x86;$(LibraryPath)</LibraryPath>
     <OutDir>$(SolutionDir)</OutDir>
     <TargetName>$(ProjectName)</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>true</LinkIncremental>
-    <IncludePath>$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
+    <IncludePath>$(ProjectDir)src;$(ProjectDir)external\imgui;$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
-    <IncludePath>$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
+    <IncludePath>$(ProjectDir)src;$(ProjectDir)external\imgui;$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='checked|Win32'">
-    <IncludePath>$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;C:\Program Files %28x86%29\Microsoft DirectX SDK %28June 2010%29\Include;$(IncludePath)</IncludePath>
+    <IncludePath>$(ProjectDir)src;$(ProjectDir)external\imgui;$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;C:\Program Files %28x86%29\Microsoft DirectX SDK %28June 2010%29\Include;$(IncludePath)</IncludePath>
     <LibraryPath>$(ProjectDir)PhysX\physx\bin\win.x86_32.vc142.mt\checked;C:\Program Files %28x86%29\Microsoft DirectX SDK %28June 2010%29\Lib\x86;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='checked|x64'">
-    <IncludePath>$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;C:\Program Files %28x86%29\Microsoft DirectX SDK %28June 2010%29\Include;$(IncludePath)</IncludePath>
+    <IncludePath>$(ProjectDir)src;$(ProjectDir)external\imgui;$(ProjectDir)PhysX\pxshared\include;$(ProjectDir)PhysX\physx\include;C:\Program Files %28x86%29\Microsoft DirectX SDK %28June 2010%29\Include;$(IncludePath)</IncludePath>
     <LibraryPath>$(ProjectDir)PhysX\physx\bin\win.x86_32.vc142.mt\checked;C:\Program Files %28x86%29\Microsoft DirectX SDK %28June 2010%29\Lib\x86;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -120,8 +120,8 @@
       <PreprocessorDefinitions>WIN32;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
-      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+      <PrecompiledHeaderFile>core/pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>core/pch.h</ForcedIncludeFiles>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
     </ClCompile>
@@ -141,8 +141,8 @@
       <PreprocessorDefinitions>WIN32;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
-      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+      <PrecompiledHeaderFile>core/pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>core/pch.h</ForcedIncludeFiles>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
     </ClCompile>
@@ -196,8 +196,8 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='checked|Win32'">
     <ClCompile>
-      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+      <PrecompiledHeaderFile>core/pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>core/pch.h</ForcedIncludeFiles>
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>
@@ -217,138 +217,138 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="ball.cpp" />
-    <ClCompile Include="input_action.cpp" />
-    <ClCompile Include="physics_world.cpp" />
-    <ClCompile Include="physics_util.cpp" />
-    <ClCompile Include="window.cpp" />
-    <ClCompile Include="frame_timer.cpp" />
-    <ClCompile Include="banner.cpp" />
-    <ClCompile Include="batchingeffect.cpp" />
-    <ClCompile Include="camera.cpp" />
-    <ClCompile Include="cylinder_wall.cpp" />
-    <ClCompile Include="debugproc.cpp" />
-    <ClCompile Include="effect_cylinder.cpp" />
-    <ClCompile Include="effect_wall.cpp" />
-    <ClCompile Include="fade.cpp" />
-    <ClCompile Include="field.cpp" />
-    <ClCompile Include="game.cpp" />
-    <ClCompile Include="gimmick.cpp" />
-    <ClCompile Include="grass.cpp" />
-    <ClCompile Include="imgui.cpp" />
-    <ClCompile Include="imgui_draw.cpp" />
-    <ClCompile Include="imgui_impl_dx9.cpp" />
-    <ClCompile Include="imgui_impl_win32.cpp" />
-    <ClCompile Include="imgui_tables.cpp" />
-    <ClCompile Include="imgui_widgets.cpp" />
-    <ClCompile Include="input.cpp" />
-    <ClCompile Include="item.cpp" />
-    <ClCompile Include="light.cpp" />
-    <ClCompile Include="main.cpp" />
-    <ClCompile Include="manager.cpp" />
-    <ClCompile Include="meshorbit.cpp" />
-    <ClCompile Include="meshring.cpp" />
-    <ClCompile Include="model.cpp" />
-    <ClCompile Include="model_particle.cpp" />
-    <ClCompile Include="motion.cpp" />
-    <ClCompile Include="move_model.cpp" />
-    <ClCompile Include="myimgui.cpp" />
-    <ClCompile Include="number.cpp" />
-    <ClCompile Include="object.cpp" />
-    <ClCompile Include="object2D.cpp" />
-    <ClCompile Include="object3D.cpp" />
-    <ClCompile Include="objectloader.cpp" />
-    <ClCompile Include="objectX.cpp" />
-    <ClCompile Include="obstacle.cpp" />
-    <ClCompile Include="pch.cpp">
+    <ClCompile Include="src\game\actor\ball.cpp" />
+    <ClCompile Include="src\core\input_action.cpp" />
+    <ClCompile Include="src\physics\physics_world.cpp" />
+    <ClCompile Include="src\physics\physics_util.cpp" />
+    <ClCompile Include="src\core\window.cpp" />
+    <ClCompile Include="src\core\frame_timer.cpp" />
+    <ClCompile Include="src\game\stage\banner.cpp" />
+    <ClCompile Include="src\effect\batchingeffect.cpp" />
+    <ClCompile Include="src\game\actor\camera.cpp" />
+    <ClCompile Include="src\game\stage\cylinder_wall.cpp" />
+    <ClCompile Include="src\core\debugproc.cpp" />
+    <ClCompile Include="src\effect\effect_cylinder.cpp" />
+    <ClCompile Include="src\effect\effect_wall.cpp" />
+    <ClCompile Include="src\ui\fade.cpp" />
+    <ClCompile Include="src\game\stage\field.cpp" />
+    <ClCompile Include="src\scene\game.cpp" />
+    <ClCompile Include="src\game\gimmick\gimmick.cpp" />
+    <ClCompile Include="src\game\stage\grass.cpp" />
+    <ClCompile Include="external\imgui\imgui.cpp" />
+    <ClCompile Include="external\imgui\imgui_draw.cpp" />
+    <ClCompile Include="external\imgui\imgui_impl_dx9.cpp" />
+    <ClCompile Include="external\imgui\imgui_impl_win32.cpp" />
+    <ClCompile Include="external\imgui\imgui_tables.cpp" />
+    <ClCompile Include="external\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="src\core\input.cpp" />
+    <ClCompile Include="src\game\actor\item.cpp" />
+    <ClCompile Include="src\game\actor\light.cpp" />
+    <ClCompile Include="src\core\main.cpp" />
+    <ClCompile Include="src\core\manager.cpp" />
+    <ClCompile Include="src\effect\meshorbit.cpp" />
+    <ClCompile Include="src\effect\meshring.cpp" />
+    <ClCompile Include="src\resource\model.cpp" />
+    <ClCompile Include="src\effect\model_particle.cpp" />
+    <ClCompile Include="src\resource\motion.cpp" />
+    <ClCompile Include="src\object\move_model.cpp" />
+    <ClCompile Include="src\debug\myimgui.cpp" />
+    <ClCompile Include="src\ui\number.cpp" />
+    <ClCompile Include="src\object\object.cpp" />
+    <ClCompile Include="src\object\object2D.cpp" />
+    <ClCompile Include="src\object\object3D.cpp" />
+    <ClCompile Include="src\resource\objectloader.cpp" />
+    <ClCompile Include="src\object\objectX.cpp" />
+    <ClCompile Include="src\game\stage\obstacle.cpp" />
+    <ClCompile Include="src\core\pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='checked|Win32'">Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="player.cpp" />
-    <ClCompile Include="renderer.cpp" />
-    <ClCompile Include="result.cpp" />
-    <ClCompile Include="ringeffect.cpp" />
-    <ClCompile Include="rotationgimmick.cpp" />
-    <ClCompile Include="rotation_field.cpp" />
-    <ClCompile Include="scene.cpp" />
-    <ClCompile Include="score.cpp" />
-    <ClCompile Include="sortingbox.cpp" />
-    <ClCompile Include="sound.cpp" />
-    <ClCompile Include="tcp_client.cpp" />
-    <ClCompile Include="testscene.cpp" />
-    <ClCompile Include="texture.cpp" />
-    <ClCompile Include="timer.cpp" />
-    <ClCompile Include="title.cpp" />
-    <ClCompile Include="ui.cpp" />
-    <ClCompile Include="wall.cpp" />
+    <ClCompile Include="src\game\actor\player.cpp" />
+    <ClCompile Include="src\core\renderer.cpp" />
+    <ClCompile Include="src\scene\result.cpp" />
+    <ClCompile Include="src\effect\ringeffect.cpp" />
+    <ClCompile Include="src\game\gimmick\rotationgimmick.cpp" />
+    <ClCompile Include="src\game\stage\rotation_field.cpp" />
+    <ClCompile Include="src\scene\scene.cpp" />
+    <ClCompile Include="src\ui\score.cpp" />
+    <ClCompile Include="src\game\stage\sortingbox.cpp" />
+    <ClCompile Include="src\core\sound.cpp" />
+    <ClCompile Include="src\network\tcp_client.cpp" />
+    <ClCompile Include="src\scene\testscene.cpp" />
+    <ClCompile Include="src\core\texture.cpp" />
+    <ClCompile Include="src\ui\timer.cpp" />
+    <ClCompile Include="src\scene\title.cpp" />
+    <ClCompile Include="src\ui\ui.cpp" />
+    <ClCompile Include="src\game\stage\wall.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="ball.h" />
-    <ClInclude Include="input_action.h" />
-    <ClInclude Include="physics_world.h" />
-    <ClInclude Include="physics_util.h" />
-    <ClInclude Include="window.h" />
-    <ClInclude Include="frame_timer.h" />
-    <ClInclude Include="banner.h" />
-    <ClInclude Include="batchingeffect.h" />
-    <ClInclude Include="camera.h" />
-    <ClInclude Include="color_type.h" />
-    <ClInclude Include="cylinder_wall.h" />
-    <ClInclude Include="debugproc.h" />
-    <ClInclude Include="effect_cylinder.h" />
-    <ClInclude Include="effect_wall.h" />
-    <ClInclude Include="fade.h" />
-    <ClInclude Include="field.h" />
-    <ClInclude Include="game.h" />
-    <ClInclude Include="gimmick.h" />
-    <ClInclude Include="grass.h" />
-    <ClInclude Include="imconfig.h" />
-    <ClInclude Include="imgui.h" />
-    <ClInclude Include="imgui_impl_dx9.h" />
-    <ClInclude Include="imgui_impl_win32.h" />
-    <ClInclude Include="imgui_internal.h" />
-    <ClInclude Include="imstb_rectpack.h" />
-    <ClInclude Include="imstb_textedit.h" />
-    <ClInclude Include="imstb_truetype.h" />
-    <ClInclude Include="input.h" />
-    <ClInclude Include="item.h" />
-    <ClInclude Include="light.h" />
-    <ClInclude Include="main.h" />
-    <ClInclude Include="manager.h" />
-    <ClInclude Include="meshorbit.h" />
-    <ClInclude Include="meshring.h" />
-    <ClInclude Include="model.h" />
-    <ClInclude Include="model_particle.h" />
-    <ClInclude Include="motion.h" />
-    <ClInclude Include="move_model.h" />
-    <ClInclude Include="myimgui.h" />
-    <ClInclude Include="number.h" />
-    <ClInclude Include="object.h" />
-    <ClInclude Include="object2D.h" />
-    <ClInclude Include="object3D.h" />
-    <ClInclude Include="objectloader.h" />
-    <ClInclude Include="objectX.h" />
-    <ClInclude Include="obstacle.h" />
-    <ClInclude Include="pch.h" />
-    <ClInclude Include="player.h" />
-    <ClInclude Include="protocol_ranking.h" />
-    <ClInclude Include="renderer.h" />
-    <ClInclude Include="result.h" />
-    <ClInclude Include="ringeffect.h" />
-    <ClInclude Include="rotationgimmick.h" />
-    <ClInclude Include="rotation_field.h" />
-    <ClInclude Include="scene.h" />
-    <ClInclude Include="score.h" />
-    <ClInclude Include="sortingbox.h" />
-    <ClInclude Include="sound.h" />
-    <ClInclude Include="tcp_client.h" />
-    <ClInclude Include="testscene.h" />
-    <ClInclude Include="texture.h" />
-    <ClInclude Include="timer.h" />
-    <ClInclude Include="title.h" />
-    <ClInclude Include="ui.h" />
-    <ClInclude Include="wall.h" />
+    <ClInclude Include="src\game\actor\ball.h" />
+    <ClInclude Include="src\core\input_action.h" />
+    <ClInclude Include="src\physics\physics_world.h" />
+    <ClInclude Include="src\physics\physics_util.h" />
+    <ClInclude Include="src\core\window.h" />
+    <ClInclude Include="src\core\frame_timer.h" />
+    <ClInclude Include="src\game\stage\banner.h" />
+    <ClInclude Include="src\effect\batchingeffect.h" />
+    <ClInclude Include="src\game\actor\camera.h" />
+    <ClInclude Include="src\ui\color_type.h" />
+    <ClInclude Include="src\game\stage\cylinder_wall.h" />
+    <ClInclude Include="src\core\debugproc.h" />
+    <ClInclude Include="src\effect\effect_cylinder.h" />
+    <ClInclude Include="src\effect\effect_wall.h" />
+    <ClInclude Include="src\ui\fade.h" />
+    <ClInclude Include="src\game\stage\field.h" />
+    <ClInclude Include="src\scene\game.h" />
+    <ClInclude Include="src\game\gimmick\gimmick.h" />
+    <ClInclude Include="src\game\stage\grass.h" />
+    <ClInclude Include="external\imgui\imconfig.h" />
+    <ClInclude Include="external\imgui\imgui.h" />
+    <ClInclude Include="external\imgui\imgui_impl_dx9.h" />
+    <ClInclude Include="external\imgui\imgui_impl_win32.h" />
+    <ClInclude Include="external\imgui\imgui_internal.h" />
+    <ClInclude Include="external\imgui\imstb_rectpack.h" />
+    <ClInclude Include="external\imgui\imstb_textedit.h" />
+    <ClInclude Include="external\imgui\imstb_truetype.h" />
+    <ClInclude Include="src\core\input.h" />
+    <ClInclude Include="src\game\actor\item.h" />
+    <ClInclude Include="src\game\actor\light.h" />
+    <ClInclude Include="src\core\main.h" />
+    <ClInclude Include="src\core\manager.h" />
+    <ClInclude Include="src\effect\meshorbit.h" />
+    <ClInclude Include="src\effect\meshring.h" />
+    <ClInclude Include="src\resource\model.h" />
+    <ClInclude Include="src\effect\model_particle.h" />
+    <ClInclude Include="src\resource\motion.h" />
+    <ClInclude Include="src\object\move_model.h" />
+    <ClInclude Include="src\debug\myimgui.h" />
+    <ClInclude Include="src\ui\number.h" />
+    <ClInclude Include="src\object\object.h" />
+    <ClInclude Include="src\object\object2D.h" />
+    <ClInclude Include="src\object\object3D.h" />
+    <ClInclude Include="src\resource\objectloader.h" />
+    <ClInclude Include="src\object\objectX.h" />
+    <ClInclude Include="src\game\stage\obstacle.h" />
+    <ClInclude Include="src\core\pch.h" />
+    <ClInclude Include="src\game\actor\player.h" />
+    <ClInclude Include="src\network\protocol_ranking.h" />
+    <ClInclude Include="src\core\renderer.h" />
+    <ClInclude Include="src\scene\result.h" />
+    <ClInclude Include="src\effect\ringeffect.h" />
+    <ClInclude Include="src\game\gimmick\rotationgimmick.h" />
+    <ClInclude Include="src\game\stage\rotation_field.h" />
+    <ClInclude Include="src\scene\scene.h" />
+    <ClInclude Include="src\ui\score.h" />
+    <ClInclude Include="src\game\stage\sortingbox.h" />
+    <ClInclude Include="src\core\sound.h" />
+    <ClInclude Include="src\network\tcp_client.h" />
+    <ClInclude Include="src\scene\testscene.h" />
+    <ClInclude Include="src\core\texture.h" />
+    <ClInclude Include="src\ui\timer.h" />
+    <ClInclude Include="src\scene\title.h" />
+    <ClInclude Include="src\ui\ui.h" />
+    <ClInclude Include="src\game\stage\wall.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
