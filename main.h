@@ -22,6 +22,5 @@ float AngleNormalize(float fAngle);
 float DegreeToRadian(float fDegree);
 int RadianToDegree(float fRadian);
 float NumCirculation(float fNum, float fMin, float fMax);
-void ToggleFullscreen(HWND hWnd);
 
 #endif

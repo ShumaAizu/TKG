@@ -33,8 +33,7 @@ public:
 	bool Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pPosOld, float fRadius, bool bRetrun, bool bIn);
 
 private:
-	physx::PxRigidDynamic* m_pRigid_Dynamic;	// 動的剛体
-	physx::PxShape* m_pBox_Shape;				// 形状 (四角)
+	physx::PxRigidStatic* m_pRigid_Static;		// 静的剛体 (動かない)
 };
 
 #endif	// !_WALL_H_

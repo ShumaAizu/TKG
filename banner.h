@@ -31,8 +31,7 @@ public:
 	virtual void Draw(void) override;
 
 private:
-	physx::PxRigidDynamic* m_pRigid_Dynamic;	// 動的剛体
-	physx::PxShape* m_pBox_Shape;				// 形状 (四角)
+	physx::PxRigidStatic* m_pRigid_Static;		// 静的剛体 (動かない)
 
 	D3DXMATRIX m_mtxWorld;						// ワールドマトリックス
 	D3DXMATRIX* m_pMtxParent;					// 親マトリックス

@@ -218,6 +218,10 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ball.cpp" />
+    <ClCompile Include="physics_world.cpp" />
+    <ClCompile Include="physics_util.cpp" />
+    <ClCompile Include="window.cpp" />
+    <ClCompile Include="frame_timer.cpp" />
     <ClCompile Include="banner.cpp" />
     <ClCompile Include="batchingeffect.cpp" />
     <ClCompile Include="camera.cpp" />
@@ -280,6 +284,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ball.h" />
+    <ClInclude Include="physics_world.h" />
+    <ClInclude Include="physics_util.h" />
+    <ClInclude Include="window.h" />
+    <ClInclude Include="frame_timer.h" />
     <ClInclude Include="banner.h" />
     <ClInclude Include="batchingeffect.h" />
     <ClInclude Include="camera.h" />

@@ -10,6 +10,7 @@
 //*****************************************************************************
 #include "sortingbox.h"
 #include "manager.h"
+#include "physics_util.h"
 #include "renderer.h"
 #include "texture.h"
 #include "object.h"
@@ -48,6 +49,7 @@ CSortingBox* CSortingBox::Create(const D3DXVECTOR3 pos,
 CSortingBox::CSortingBox(int nPriority) : CObject(nPriority)
 {
 	// 各メンバ変数クリア
+	m_pRigid_Dynamic = nullptr;
 	m_pModel = nullptr;
 	m_pos = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
 	m_rot = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
@@ -88,12 +90,16 @@ HRESULT CSortingBox::Init(const D3DXVECTOR3 pos,
 		D3DXVECTOR3(0.0f, 0.0f, 0.0f),
 		"data//MODEL//sortingbox000.x");
 
-	CreateRigidBox(D3DXVECTOR3(0.0f, 50.0f, -925.0f), INIT_D3DXVEC3, D3DXVECTOR3(2500.0f, 50.0f, 1925.0f));
-	CreateRigidBox(D3DXVECTOR3(0.0f, 495.0f, -2150.0f), D3DXVECTOR3(D3DX_PI * 0.15f, 0.0f, 0.0f), D3DXVECTOR3(2500.0f, 50.0f, 750.0f));
-	CreateRigidBox(D3DXVECTOR3(0.0f, 1350.0f, 950.0f), INIT_D3DXVEC3, D3DXVECTOR3(2500.0f, 1250.0f, 50.0f));
-	CreateRigidBox(D3DXVECTOR3(0.0f, 465.0f, -2800.0f), INIT_D3DXVEC3, D3DXVECTOR3(2500.0f, 350.0f, 50.0f));
-	CreateRigidBox(D3DXVECTOR3(2550.0f, 1350.0f, -925.0f), INIT_D3DXVEC3, D3DXVECTOR3(50.0f, 1250.0f, 1925.0f));
-	CreateRigidBox(D3DXVECTOR3(-2550.0f, 1350.0f, -925.0f), INIT_D3DXVEC3, D3DXVECTOR3(50.0f, 1250.0f, 1925.0f));
+	// プログラムから動かす剛体を、最初から正しい姿勢で生成
+	m_pRigid_Dynamic = PhysicsUtil::CreateKinematic(PhysicsUtil::MakePose(m_pos, m_rot));
+
+	// 箱の各面の当たり判定を追加
+	AddCollisionBox(D3DXVECTOR3(0.0f, 50.0f, -925.0f), INIT_D3DXVEC3, D3DXVECTOR3(2500.0f, 50.0f, 1925.0f));
+	AddCollisionBox(D3DXVECTOR3(0.0f, 495.0f, -2150.0f), D3DXVECTOR3(D3DX_PI * 0.15f, 0.0f, 0.0f), D3DXVECTOR3(2500.0f, 50.0f, 750.0f));
+	AddCollisionBox(D3DXVECTOR3(0.0f, 1350.0f, 950.0f), INIT_D3DXVEC3, D3DXVECTOR3(2500.0f, 1250.0f, 50.0f));
+	AddCollisionBox(D3DXVECTOR3(0.0f, 465.0f, -2800.0f), INIT_D3DXVEC3, D3DXVECTOR3(2500.0f, 350.0f, 50.0f));
+	AddCollisionBox(D3DXVECTOR3(2550.0f, 1350.0f, -925.0f), INIT_D3DXVEC3, D3DXVECTOR3(50.0f, 1250.0f, 1925.0f));
+	AddCollisionBox(D3DXVECTOR3(-2550.0f, 1350.0f, -925.0f), INIT_D3DXVEC3, D3DXVECTOR3(50.0f, 1250.0f, 1925.0f));
 
 	if (m_coltype == COLOR_TYPE_WHITE)
 	{
@@ -122,12 +128,8 @@ void CSortingBox::Uninit(void)
 		m_pModel = nullptr;
 	}
 
-	// 剛体の終了処理
-	for (int nCntRigid = 0; nCntRigid < m_vpRigid_Dynamic.size(); nCntRigid++)
-	{
-		m_vpBox_Shape.at(nCntRigid)->release();
-		m_vpRigid_Dynamic.at(nCntRigid)->release();
-	}
+	// 剛体の終了処理 (形状も一緒に解放される)
+	PhysicsUtil::ReleaseActor(m_pRigid_Dynamic);
 
 	// 開放
 	Release();
@@ -138,19 +140,10 @@ void CSortingBox::Uninit(void)
 //=============================================================================
 void CSortingBox::Update(void)
 {
-	// 向きからクォータニオン生成
-	D3DXQUATERNION quat;
-	D3DXQuaternionRotationYawPitchRoll(&quat, m_rot.y, m_rot.x, m_rot.z);
-
-	// 姿勢作成
-	physx::PxVec3 Position = physx::PxVec3(m_pos.x, m_pos.y, m_pos.z);
-	physx::PxQuat Quat = physx::PxQuat(quat.x, quat.y, quat.z, quat.w);
-	physx::PxTransform pose = physx::PxTransform(Position, Quat);
-
 	// 剛体の姿勢を更新
-	for (int nCntRigid = 0; nCntRigid < m_vpRigid_Dynamic.size(); nCntRigid++)
+	if (m_pRigid_Dynamic != nullptr)
 	{
-		m_vpRigid_Dynamic.at(nCntRigid)->setKinematicTarget(pose);
+		m_pRigid_Dynamic->setKinematicTarget(PhysicsUtil::MakePose(m_pos, m_rot));
 	}
 }
 
@@ -188,41 +181,15 @@ void CSortingBox::Draw(void)
 }
 
 //=============================================================================
-// 剛体生成
+// 当たり判定の箱を追加
 //=============================================================================
-void CSortingBox::CreateRigidBox(D3DXVECTOR3 offsetPos, D3DXVECTOR3 offsetRot, D3DXVECTOR3 size)
+void CSortingBox::AddCollisionBox(const D3DXVECTOR3 offsetPos, const D3DXVECTOR3 offsetRot, const D3DXVECTOR3 size)
 {
-	// マネージャーの取得
-	CManager* pManager = CManager::GetInstance();
+	if (m_pRigid_Dynamic == nullptr)
+	{
+		return;
+	}
 
-	// 物理エンジン取得
-	physx::PxPhysics* pPhysics = pManager->GetPhysics();
-	physx::PxScene* pPxScene = pManager->GetPxScene();
-
-	m_vpRigid_Dynamic.push_back(pPhysics->createRigidDynamic(physx::PxTransform(physx::PxIdentity)));
-	m_vpBox_Shape.push_back(pPhysics->createShape(physx::PxBoxGeometry(size.x, size.y, size.z),
-		*pPhysics->createMaterial(0.5f, 0.5f, 0.5f)));
-
-	physx::PxVec3 Position = physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z);
-
-	D3DXQUATERNION quat;
-	D3DXQuaternionRotationYawPitchRoll(&quat, offsetRot.y, offsetRot.x, offsetRot.z);
-
-	physx::PxQuat Quat = physx::PxQuat(quat.x, quat.y, quat.z, quat.w);
-	physx::PxTransform pose = physx::PxTransform(Position, Quat);
-
-	//physx::PxTransform Localpose = physx::PxTransform(physx::PxIdentity);
-	//Localpose.p = physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z);
-
-	// 形状を紐づけ
-	m_vpBox_Shape.at(m_vpBox_Shape.size() - 1)->setLocalPose(pose);
-	m_vpRigid_Dynamic.at(m_vpBox_Shape.size() - 1)->attachShape(*m_vpBox_Shape.at(m_vpBox_Shape.size() - 1));
-
-	// キネマティック化
-	m_vpRigid_Dynamic.at(m_vpBox_Shape.size() - 1)->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true);
-
-	// 剛体を空間に追加
-	pPxScene->addActor(*m_vpRigid_Dynamic.at(m_vpBox_Shape.size() - 1));
-	m_vpRigid_Dynamic.at(m_vpBox_Shape.size() - 1)->setGlobalPose(physx::PxTransform(physx::PxIdentity));
-	m_vpRigid_Dynamic.at(m_vpBox_Shape.size() - 1)->setKinematicTarget(physx::PxTransform(physx::PxIdentity));
+	// 箱の中心からのずれを形状のローカル姿勢にする
+	PhysicsUtil::AttachBox(*m_pRigid_Dynamic, PhysicsUtil::ToPxVec3(size), PhysicsUtil::MakePose(offsetPos, offsetRot));
 }

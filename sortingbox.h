@@ -16,7 +16,6 @@
 //*****************************************************************************
 #include "object.h"
 #include "color_type.h"
-#include <vector>
 
 //*****************************************************************************
 // 前方宣言
@@ -40,7 +39,7 @@ public:
 	virtual void Update(void) override;
 	virtual void Draw(void) override;
 
-	void CreateRigidBox(D3DXVECTOR3 offsetPos, D3DXVECTOR3 offsetRot, D3DXVECTOR3 size);
+	void AddCollisionBox(const D3DXVECTOR3 offsetPos, const D3DXVECTOR3 offsetRot, const D3DXVECTOR3 size);
 
 	D3DXVECTOR3 GetPosition(void) const { return m_pos; }
 	void SetPosition(const D3DXVECTOR3 pos) { m_pos = pos; }
@@ -51,8 +50,7 @@ public:
 	COLOR_TYPE GetColorType(void) const { return m_coltype; }
 
 private:
-	std::vector<physx::PxRigidDynamic*> m_vpRigid_Dynamic;	// 動的剛体
-	std::vector<physx::PxShape*> m_vpBox_Shape;				// 形状 (四角)
+	physx::PxRigidDynamic* m_pRigid_Dynamic;				// キネマティック剛体 (箱の各面を形状として持つ)
 
 	CModel* m_pModel;										// モデルへのポインタ
 	D3DXMATRIX m_mtxWorld;									// ワールドマトリックス

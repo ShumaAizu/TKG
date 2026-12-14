@@ -46,6 +46,8 @@ class CPause;				// ポーズクラス
 
 class CTcpClient;			// クライアントクラス
 
+class CPhysicsWorld;		// 物理ワールドクラス
+
 //*****************************************************************************
 // マネージャクラスの定義
 //*****************************************************************************
@@ -54,7 +56,7 @@ class CManager
 public:
 	HRESULT Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindow);
 	void Uninit(void);
-	void Update(void);
+	void Update(const float fDeltaTime);
 	void Draw(void);
 
 	static CManager* GetInstance(void);
@@ -82,8 +84,9 @@ public:
 
 	CTcpClient* GetTcpClient(void) { return m_pTcpClient; }
 
-	physx::PxPhysics* GetPhysics(void) { return m_pPhysics; }
-	physx::PxScene* GetPxScene(void) { return m_pPxScene; }
+	CPhysicsWorld* GetPhysicsWorld(void) const { return m_pPhysicsWorld; }
+	float GetDeltaTime(void) const { return m_fDeltaTime; }
+
 	int GetNumScore(void) const { return m_nScore; }
 	void SetNumScore(const int nScore) { m_nScore = nScore; }
 	void AddNumScore(const int nValue) { m_nScore += nValue; }
@@ -119,26 +122,8 @@ private:
 
 	CTcpClient* m_pTcpClient;			// クライアントへのポインタ
 
-	// PhysX内で利用するアロケーター
-	physx::PxDefaultAllocator m_defaultAllocator;
-
-	// エラー時用のコールバックでエラー内容が入ってる
-	physx::PxDefaultErrorCallback m_defaultErrorCallback;
-
-	// 上位レベルのSDK(PxPhysicsなど)をインスタンス化する際に必要
-	physx::PxFoundation* m_pFoundation;
-
-	// 実際に物理演算を行う
-	physx::PxPhysics* m_pPhysics;
-
-	// シミュレーションをどう処理するかの設定でマルチスレッドの設定もできる
-	physx::PxDefaultCpuDispatcher* m_pDispatcher;
-
-	// シミュレーションする空間の単位でActorの追加などもここで行う
-	physx::PxScene* m_pPxScene;
-
-	// PVDと通信する際に必要
-	physx::PxPvd* m_pPvd;
+	CPhysicsWorld* m_pPhysicsWorld;		// 物理ワールドへのポインタ
+	float m_fDeltaTime;					// 前フレームからの経過時間(秒)
 
 	int m_nScore;		// スコアの値
 };

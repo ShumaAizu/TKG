@@ -10,6 +10,7 @@
 //*****************************************************************************
 #include "obstacle.h"
 #include "manager.h"
+#include "physics_util.h"
 #include "renderer.h"
 #include "texture.h"
 #include "object.h"
@@ -49,6 +50,7 @@ CObstacle* CObstacle::Create(const D3DXVECTOR3 pos,
 CObstacle::CObstacle(int nPriority) : CObject(nPriority)
 {
 	// 各メンバ変数クリア
+	m_pRigid_Dynamic = nullptr;
 	m_pModel = nullptr;
 	m_pMtxParent = nullptr;
 	m_offset = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
@@ -89,39 +91,12 @@ HRESULT CObstacle::Init(const D3DXVECTOR3 pos,
 		D3DXVECTOR3(0.0f, 0.0f, 0.0f),
 		pModelFile);
 
-	// マネージャーの取得
-	CManager* pManager = CManager::GetInstance();
-
-	// 物理エンジン取得
-	physx::PxPhysics* pPhysics = pManager->GetPhysics();
-	physx::PxScene* pPxScene = pManager->GetPxScene();
-
-	m_pRigid_Dynamic = pPhysics->createRigidDynamic(physx::PxTransform(physx::PxIdentity));
-	m_pBox_Shape = pPhysics->createShape(physx::PxBoxGeometry(150.0f, 150.0f, 150.0f),
-		*pPhysics->createMaterial(0.5f, 0.5f, 0.5f));
-
-	physx::PxTransform Localpose = physx::PxTransform(physx::PxIdentity);
-	Localpose.p.y = -25.0f;
-
-	// 形状を紐づけ
-	m_pBox_Shape->setLocalPose(Localpose);
-	m_pRigid_Dynamic->attachShape(*m_pBox_Shape);
-
-	physx::PxVec3 Position = physx::PxVec3(pos.x, pos.y, pos.z);
-
-	D3DXQUATERNION quat;
-	D3DXQuaternionRotationYawPitchRoll(&quat, rot.y, rot.x, rot.z);
-
-	physx::PxQuat Quat = physx::PxQuat(quat.x, quat.y, quat.z, quat.w);
-	physx::PxTransform pose = physx::PxTransform(Position, Quat);
-
-	// キネマティック化
-	m_pRigid_Dynamic->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true);
-
-	// 剛体を空間に追加
-	pPxScene->addActor(*m_pRigid_Dynamic);
-	m_pRigid_Dynamic->setGlobalPose(pose);
-	m_pRigid_Dynamic->setKinematicTarget(pose);
+	// プログラムから動かす剛体を生成
+	m_pRigid_Dynamic = PhysicsUtil::CreateKinematic(PhysicsUtil::MakePose(pos, rot));
+	if (m_pRigid_Dynamic != nullptr)
+	{
+		PhysicsUtil::AttachBox(*m_pRigid_Dynamic, physx::PxVec3(150.0f, 150.0f, 150.0f), physx::PxTransform(physx::PxVec3(0.0f, -25.0f, 0.0f)));
+	}
 
 	SetType(TYPE_GIMMICK);
 
@@ -142,8 +117,7 @@ void CObstacle::Uninit(void)
 	}
 
 	// 剛体の終了処理
-	m_pBox_Shape->release();
-	m_pRigid_Dynamic->release();
+	PhysicsUtil::ReleaseActor(m_pRigid_Dynamic);
 
 	// 開放
 	Release();
@@ -181,13 +155,11 @@ void CObstacle::Update(void)
 	D3DXMatrixMultiply(&mtxRot, &mtxRot, m_pMtxParent);	// すでに計算した回転行列と親マトリックスを
 	D3DXQuaternionRotationMatrix(&quat, &mtxRot);		// かけ合わせて、行列からクォータニオンへの変換
 
-	// 姿勢作成
-	physx::PxVec3 Position = physx::PxVec3(pos.x, pos.y, pos.z);
-	physx::PxQuat Quat = physx::PxQuat(quat.x, quat.y, quat.z, quat.w);
-	physx::PxTransform pose = physx::PxTransform(Position, Quat);
-
 	// 剛体の姿勢を更新
-	m_pRigid_Dynamic->setKinematicTarget(pose);
+	if (m_pRigid_Dynamic != nullptr)
+	{
+		m_pRigid_Dynamic->setKinematicTarget(physx::PxTransform(PhysicsUtil::ToPxVec3(pos), PhysicsUtil::ToPxQuat(quat)));
+	}
 }
 
 //=============================================================================

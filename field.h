@@ -37,8 +37,8 @@ public:
 	float GetHeight(const D3DXVECTOR3 pos, const D3DXVECTOR3 posOld);
 
 protected:
-	physx::PxRigidDynamic* m_pRigid_Dynamic;	// 動的剛体
-	physx::PxShape* m_pBox_Shape;				// 形状 (四角)
+	physx::PxRigidDynamic* m_pRigid_Dynamic;	// キネマティック剛体
+	physx::PxShape* m_pBox_Shape;				// 形状 (四角)。剛体が持っているので解放はしない
 };
 
 #endif	// !_FIELD_H_

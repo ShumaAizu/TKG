@@ -43,6 +43,8 @@
 #include "ringeffect.h"
 #include "model_particle.h"
 
+#include "physics_world.h"
+
 //*****************************************************************************
 // マクロ定義
 //*****************************************************************************
@@ -82,13 +84,9 @@ CManager::CManager()
 
 	m_pTcpClient = nullptr;
 
-	m_defaultAllocator;
-	m_defaultErrorCallback;
-	m_pFoundation = nullptr;
-	m_pPhysics = nullptr;
-	m_pDispatcher = nullptr;
-	m_pPxScene = nullptr;
-	m_pPvd = nullptr;
+	m_pPhysicsWorld = nullptr;
+	m_fDeltaTime = 0.0f;
+	m_nScore = 0;
 }
 
 //=============================================================================
@@ -136,53 +134,17 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindow)
 		return -1;
 	}
 
-	// Foundationのインスタンス化
-	if (m_pFoundation = PxCreateFoundation(PX_PHYSICS_VERSION, m_defaultAllocator, m_defaultErrorCallback); !m_pFoundation)
+	// 物理ワールドの生成
+	if (m_pPhysicsWorld == nullptr)
 	{
-		return false;
+		m_pPhysicsWorld = new CPhysicsWorld;
 	}
 
-	// PVDと接続する設定
-	if (m_pPvd = physx::PxCreatePvd(*m_pFoundation); m_pPvd)
-	{
-		// PVD側のデフォルトポートは5425
-		physx::PxPvdTransport* transport = physx::PxDefaultPvdSocketTransportCreate("127.0.0.1", 5425, 10);
-		m_pPvd->connect(*transport, physx::PxPvdInstrumentationFlag::eALL);
+	// 初期化処理
+	if (FAILED(m_pPhysicsWorld->Init()))
+	{// 失敗した場合
+		return E_FAIL;
 	}
-
-	// Physicsのインスタンス化
-	if (m_pPhysics = PxCreatePhysics(PX_PHYSICS_VERSION, *m_pFoundation, physx::PxTolerancesScale(), true, m_pPvd); !m_pPhysics)
-	{
-		return false;
-	}
-
-	// 拡張機能用
-	if (!PxInitExtensions(*m_pPhysics, m_pPvd))
-	{
-		return false;
-	}
-
-	// 処理に使うスレッドを指定する
-	m_pDispatcher = physx::PxDefaultCpuDispatcherCreate(8);
-
-	// 空間の設定
-	physx::PxSceneDesc scene_desc(m_pPhysics->getTolerancesScale());
-	scene_desc.gravity = physx::PxVec3(0, -9, 0);
-	scene_desc.filterShader = physx::PxDefaultSimulationFilterShader;
-	scene_desc.cpuDispatcher = m_pDispatcher;
-
-	// 空間のインスタンス化
-	m_pPxScene = m_pPhysics->createScene(scene_desc);
-
-	// PVDの表示設定
-	physx::PxPvdSceneClient* pvd_client;
-	if (pvd_client = m_pPxScene->getScenePvdClient(); pvd_client)
-	{
-		pvd_client->setScenePvdFlag(physx::PxPvdSceneFlag::eTRANSMIT_CONSTRAINTS, true);
-		pvd_client->setScenePvdFlag(physx::PxPvdSceneFlag::eTRANSMIT_CONTACTS, true);
-		pvd_client->setScenePvdFlag(physx::PxPvdSceneFlag::eTRANSMIT_SCENEQUERIES, true);
-	}
-
 	// キーボードのインスタンスを生成
 	if (m_pInputKeyboard == nullptr)
 	{
@@ -415,18 +377,13 @@ void CManager::Uninit(void)
 	// サウンドストップ
 	m_pSound->Stop();
 
-	PxCloseExtensions();
-	m_pPxScene->release();
-	m_pDispatcher->release();
-	m_pPhysics->release();
-	if (m_pPvd)
+	// 物理ワールドの破棄 (剛体はオブジェクトの終了処理で解放済み)
+	if (m_pPhysicsWorld != nullptr)
 	{
-		m_pPvd->disconnect();
-		physx::PxPvdTransport* transport = m_pPvd->getTransport();
-		m_pPvd->release();
-		transport->release();
+		m_pPhysicsWorld->Uninit();
+		delete m_pPhysicsWorld;
+		m_pPhysicsWorld = nullptr;
 	}
-	m_pFoundation->release();
 
 	if (m_pImGui != nullptr)
 	{// ImGuiを生成していたなら
@@ -565,13 +522,16 @@ void CManager::Uninit(void)
 //=============================================================================
 // 更新処理
 //=============================================================================
-void CManager::Update(void)
+void CManager::Update(const float fDeltaTime)
 {
-	// シミュレーション速度を指定する
-	m_pPxScene->simulate(1.0f / 1.25f);
+	// 経過時間を保存
+	m_fDeltaTime = fDeltaTime;
 
-	// PhysXの処理が終わるまで待つ
-	m_pPxScene->fetchResults(true);
+	// 物理シミュレーション (固定ステップ)
+	if (m_pPhysicsWorld != nullptr)
+	{
+		m_pPhysicsWorld->Update(fDeltaTime);
+	}
 
 	// キーボードの更新処理
 	if (m_pInputKeyboard != nullptr)

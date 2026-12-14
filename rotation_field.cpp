@@ -10,6 +10,7 @@
 //*****************************************************************************
 #include "rotation_field.h"
 #include "manager.h"
+#include "physics_util.h"
 #include "renderer.h"
 #include "texture.h"
 #include "object.h"
@@ -225,13 +226,11 @@ void CRotationField::Update(void)
 	D3DXQUATERNION quat;
 	D3DXQuaternionRotationYawPitchRoll(&quat, rot.y, rot.x, rot.z);
 
-	// 姿勢を作成
-	physx::PxVec3 Position = physx::PxVec3(pos.x, pos.y, pos.z);
-	physx::PxQuat Quat = physx::PxQuat(quat.x, quat.y, quat.z, quat.w);
-	physx::PxTransform pose = physx::PxTransform(Position, Quat);
-
-	// 姿勢を更新
-	m_pRigid_Dynamic->setKinematicTarget(pose);
+	// 剛体の姿勢を更新
+	if (m_pRigid_Dynamic != nullptr)
+	{
+		m_pRigid_Dynamic->setKinematicTarget(physx::PxTransform(PhysicsUtil::ToPxVec3(pos), PhysicsUtil::ToPxQuat(quat)));
+	}
 
 	// 位置と向きの再設定
 	SetPosition(pos);

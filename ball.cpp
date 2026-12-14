@@ -10,6 +10,7 @@
 //*****************************************************************************
 #include "main.h"
 #include "manager.h"
+#include "physics_util.h"
 #include "object.h"
 #include "ball.h"
 #include "renderer.h"
@@ -45,6 +46,9 @@
 #define SPEED				(0.025f)		// 速度
 #define ROTATTENUATION		(0.08f)			// 回転減衰
 #define GRAVITY				(-0.25f)		// 重力
+#define LINEAR_DAMPING		(2.4f)			// 移動の減衰 (空気抵抗)。以前の 0.05(1ステップ0.8秒) を 1/60秒ステップに換算した値
+#define ANGULAR_DAMPING		(0.5f)			// 回転の減衰。慣性を正しく計算するようにしたので転がり具合を見て調整する
+#define MAX_ANGULAR_VELOCITY	(1000.0f)	// 回転速度の上限(rad/s)。標準の100だと速く転がるボールが頭打ちになる
 
 //=============================================================================
 // 生成処理
@@ -119,6 +123,7 @@ CBall::CBall(int nPriority) : CObject(nPriority)
 	m_vecAxis = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
 	m_vecAxisOld = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
 	m_fRadius = 0.0f;
+	m_fBaseRadius = 0.0f;
 	m_fCircle = 0.0f;
 	m_fScl = 0.0f;
 	m_fMove = 0.0f;
@@ -177,16 +182,11 @@ HRESULT CBall::Init(const D3DXVECTOR3 pos, const float fRadius)
 	// デバイスの取得
 	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
 
-	// 物理エンジン取得
-	physx::PxPhysics* pPhysics = pManager->GetPhysics();
-	physx::PxScene* pPxScene = pManager->GetPxScene();
-
 	// 変数初期化
 	m_pos = pos;
 	m_posOld = pos;
 	m_rot = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
 	m_vecAxis = D3DXVECTOR3(1.0f, 1.0f, 1.0f);
-	m_fCircle = (D3DX_PI * 2.0f) * m_fRadius;
 	m_fMove = 0.0f;
 	m_fValueRot = 0.0f;
 	D3DXQuaternionIdentity(&m_quat);
@@ -194,7 +194,9 @@ HRESULT CBall::Init(const D3DXVECTOR3 pos, const float fRadius)
 	m_isShoot = false;
 
 	m_fScl = (float)(rand() % 3) + 1.0f;
+	m_fBaseRadius = fRadius;
 	m_fRadius = fRadius * m_fScl;
+	m_fCircle = (D3DX_PI * 2.0f) * m_fRadius;
 	m_scl = D3DXVECTOR3(m_fScl, m_fScl, m_fScl);
 
 	SetType(CObject::TYPE_PLAYER);
@@ -216,43 +218,24 @@ HRESULT CBall::Init(const D3DXVECTOR3 pos, const float fRadius)
 			"data//MODEL//ball002.x");
 	}
 
-	// 動かすことのできる(動的)剛体を作成
-	m_pRigid_Dynamic = pPhysics->createRigidDynamic(physx::PxTransform(physx::PxIdentity));
+	// 物理で動く剛体を、最初から正しい位置で生成
+	m_pRigid_Dynamic = PhysicsUtil::CreateDynamic(physx::PxTransform(PhysicsUtil::ToPxVec3(pos), PhysicsUtil::ToPxQuat(m_quat)));
+	if (m_pRigid_Dynamic != nullptr)
+	{
+		// 形状(球)を追加
+		m_pSphere_Shape = PhysicsUtil::AttachSphere(*m_pRigid_Dynamic, m_fRadius);
 
-	//// 形状(Sphere)を作成
-	//m_pSphere_Shape = pPhysics->createShape(
-	//		// Sphereの大きさ
-	//		physx::PxSphereGeometry(m_fRadius),
-	//		// 摩擦係数と反発係数の設定
-	//		*pPhysics->createMaterial(0.5f, 0.5f, 0.5f)
-	//	);
+		// 減衰と回転速度の上限
+		m_pRigid_Dynamic->setLinearDamping(LINEAR_DAMPING);
+		m_pRigid_Dynamic->setAngularDamping(ANGULAR_DAMPING);
+		m_pRigid_Dynamic->setMaxAngularVelocity(MAX_ANGULAR_VELOCITY);
 
-	m_pSphere_Shape = physx::PxRigidActorExt::createExclusiveShape(
-		*m_pRigid_Dynamic,
-		physx::PxSphereGeometry(m_fRadius),
-		*pPhysics->createMaterial(0.5f, 0.5f, 0.5f)
-	);
+		// 速いボールが薄い床をすり抜けないように連続衝突判定(CCD)を有効にする
+		m_pRigid_Dynamic->setRigidBodyFlag(physx::PxRigidBodyFlag::eENABLE_CCD, true);
 
-	// 値を大きくするほど転がりにくくなる
-	m_pRigid_Dynamic->setAngularDamping(1.0f);
-
-	// 同時に移動速度の減衰（空気抵抗）も少し上げる
-	m_pRigid_Dynamic->setLinearDamping(0.05f);
-
-	m_pRigid_Dynamic->setMass(m_fRadius);
-
-	// 形状を紐づけ
-	m_pSphere_Shape->setLocalPose(physx::PxTransform(physx::PxIdentity));
-	//m_pRigid_Dynamic->attachShape(*m_pSphere_Shape);
-
-	physx::PxVec3 Position = physx::PxVec3(pos.x, pos.y, pos.z);
-	physx::PxQuat Quat = physx::PxQuat(m_quat.x, m_quat.y, m_quat.z, m_quat.w);
-	physx::PxTransform pose = physx::PxTransform(Position, Quat);
-
-	m_pRigid_Dynamic->setGlobalPose(pose);
-
-	// 剛体を空間に追加
-	pPxScene->addActor(*m_pRigid_Dynamic);
+		// 質量と慣性
+		UpdateMass();
+	}
 
 	SetType(CObject::TYPE_BALL);
 
@@ -300,21 +283,9 @@ void CBall::Uninit(void)
 		m_pMotion = nullptr;
 	}
 
-	if (m_pRigid_Dynamic != nullptr)
-	{
-		// Sceneに登録されている場合は、先にSceneから削除
-		if (m_pRigid_Dynamic->getScene() != nullptr)
-		{
-			m_pRigid_Dynamic->getScene()->removeActor(*m_pRigid_Dynamic);
-		}
-
-		// 剛体を解放
-		m_pRigid_Dynamic->release();
-		m_pRigid_Dynamic = nullptr;
-
-		// Shapeは剛体と一緒に解放される
-		m_pSphere_Shape = nullptr;
-	}
+	// 剛体の解放 (空間から外れ、形状も一緒に解放される)
+	PhysicsUtil::ReleaseActor(m_pRigid_Dynamic);
+	m_pSphere_Shape = nullptr;
 
 	// 開放
 	Release();
@@ -356,10 +327,13 @@ void CBall::Update(void)
 		//m_pRigid_Dynamic->addForce(physx::PxVec3(impulse.x, impulse.y, impulse.z), physx::PxForceMode::eIMPULSE);
 	}
 
-	physx::PxTransform transform = m_pRigid_Dynamic->getGlobalPose();
-
-	m_pos = D3DXVECTOR3(transform.p.x, transform.p.y, transform.p.z);
-	m_quat = D3DXQUATERNION(transform.q.x, transform.q.y, transform.q.z, transform.q.w);
+	// 物理の結果を位置と向きに反映
+	if (m_pRigid_Dynamic != nullptr)
+	{
+		physx::PxTransform transform = m_pRigid_Dynamic->getGlobalPose();
+		m_pos = PhysicsUtil::ToD3DXVec3(transform.p);
+		m_quat = PhysicsUtil::ToD3DXQuat(transform.q);
+	}
 
 	if (CollisionItem() == true)
 	{
@@ -481,8 +455,8 @@ void CBall::Draw(void)
 		}
 	}
 
-	if (m_isShoot == true)
-	{
+	if (m_isShoot == true || pField == nullptr)
+	{// 入った後と、影を落とす床が無いときは影を描かない
 		return;
 	}
 
@@ -762,10 +736,27 @@ void CBall::Resize(void)
 {
 	m_fScl = m_fScl + 1.0f;
 	m_scl = D3DXVECTOR3(m_fScl, m_fScl, m_fScl);
-	m_fRadius = 100.0f * m_fScl;
+	m_fRadius = m_fBaseRadius * m_fScl;
+	m_fCircle = (D3DX_PI * 2.0f) * m_fRadius;
 
-	physx::PxSphereGeometry geometry(m_fRadius);
+	if (m_pSphere_Shape != nullptr)
+	{
+		// 形状の大きさを更新し、質量と慣性も合わせる
+		m_pSphere_Shape->setGeometry(physx::PxSphereGeometry(m_fRadius));
+		UpdateMass();
+	}
+}
 
-	// Geometry の更新
-	m_pSphere_Shape->setGeometry(geometry);
+//=============================================================================
+// 質量と慣性の更新
+//=============================================================================
+void CBall::UpdateMass(void)
+{
+	if (m_pRigid_Dynamic == nullptr)
+	{
+		return;
+	}
+
+	// 質量は半径に比例させる。setMass だけだと慣性が (1,1,1) のまま残るので、形状から慣性も計算し直す
+	physx::PxRigidBodyExt::setMassAndUpdateInertia(*m_pRigid_Dynamic, m_fRadius);
 }

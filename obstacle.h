@@ -42,8 +42,7 @@ public:
 	void SetRotation(const D3DXVECTOR3 rot) { m_rot = rot; }
 
 private:
-	physx::PxRigidDynamic* m_pRigid_Dynamic;	// 動的剛体
-	physx::PxShape* m_pBox_Shape;				// 形状 (四角)
+	physx::PxRigidDynamic* m_pRigid_Dynamic;	// キネマティック剛体
 
 	CModel* m_pModel;							// モデルへのポインタ
 	D3DXMATRIX m_mtxWorld;						// ワールドマトリックス

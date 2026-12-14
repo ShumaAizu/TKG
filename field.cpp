@@ -10,6 +10,7 @@
 //*****************************************************************************
 #include "field.h"
 #include "manager.h"
+#include "physics_util.h"
 #include "texture.h"
 #include "object.h"
 
@@ -77,39 +78,12 @@ HRESULT CField::Init(const D3DXVECTOR3 pos,
 	const float fDepth,
 	const char* pTexFile)
 {
-	// マネージャーの取得
-	CManager* pManager = CManager::GetInstance();
-
-	// 物理エンジン取得
-	physx::PxPhysics* pPhysics = pManager->GetPhysics();
-	physx::PxScene* pPxScene = pManager->GetPxScene();
-
-	m_pRigid_Dynamic = pPhysics->createRigidDynamic(physx::PxTransform(physx::PxIdentity));
-	m_pBox_Shape = pPhysics->createShape(physx::PxBoxGeometry(fWidth, 25.0f, fDepth),
-		*pPhysics->createMaterial(0.5f, 0.5f, 0.5f));
-
-	physx::PxTransform Localpose = physx::PxTransform(physx::PxIdentity);
-	Localpose.p.y = -25.0f;
-
-	// 形状を紐づけ
-	m_pBox_Shape->setLocalPose(Localpose);
-	m_pRigid_Dynamic->attachShape(*m_pBox_Shape);
-
-	physx::PxVec3 Position = physx::PxVec3(pos.x, pos.y, pos.z);
-
-	D3DXQUATERNION quat;
-	D3DXQuaternionRotationYawPitchRoll(&quat, rot.y, rot.x, rot.z);
-
-	physx::PxQuat Quat = physx::PxQuat(quat.x, quat.y, quat.z, quat.w);
-	physx::PxTransform pose = physx::PxTransform(Position, Quat);
-
-	// キネマティック化
-	m_pRigid_Dynamic->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true);
-
-	// 剛体を空間に追加
-	pPxScene->addActor(*m_pRigid_Dynamic);
-	m_pRigid_Dynamic->setGlobalPose(pose);
-	m_pRigid_Dynamic->setKinematicTarget(pose);
+	// プログラムから動かす剛体を生成し、上面が床の高さになるよう箱を下へずらして付ける
+	m_pRigid_Dynamic = PhysicsUtil::CreateKinematic(PhysicsUtil::MakePose(pos, rot));
+	if (m_pRigid_Dynamic != nullptr)
+	{
+		m_pBox_Shape = PhysicsUtil::AttachBox(*m_pRigid_Dynamic, physx::PxVec3(fWidth, 25.0f, fDepth), physx::PxTransform(physx::PxVec3(0.0f, -25.0f, 0.0f)));
+	}
 
 	// 各種値設定
 	CObject3D::Init(pos, rot, fWidth, 0.0f, fDepth, pTexFile);
@@ -124,9 +98,9 @@ HRESULT CField::Init(const D3DXVECTOR3 pos,
 //=============================================================================
 void CField::Uninit(void)
 {
-	// 剛体の終了処理
-	m_pBox_Shape->release();
-	m_pRigid_Dynamic->release();
+	// 剛体の終了処理 (形状も一緒に解放される)
+	PhysicsUtil::ReleaseActor(m_pRigid_Dynamic);
+	m_pBox_Shape = nullptr;
 
 	// 終了処理
 	CObject3D::Uninit();
@@ -321,46 +295,12 @@ float CField::GetHeight(const D3DXVECTOR3 pos, const D3DXVECTOR3 posOld)
 
 void CField::SetGeometry(const D3DXVECTOR3 size)
 {
-	return;
+	if (m_pBox_Shape == nullptr)
+	{
+		return;
+	}
 
-	// 剛体の終了処理
-	m_pBox_Shape->release();
-	m_pRigid_Dynamic->release();
-
-	// マネージャーの取得
-	CManager* pManager = CManager::GetInstance();
-
-	// 物理エンジン取得
-	physx::PxPhysics* pPhysics = pManager->GetPhysics();
-	physx::PxScene* pPxScene = pManager->GetPxScene();
-
-	D3DXVECTOR3 pos = GetPosition();
-	D3DXVECTOR3 rot = GetRotation();
-
-	m_pRigid_Dynamic = pPhysics->createRigidDynamic(physx::PxTransform(physx::PxIdentity));
-	m_pBox_Shape = pPhysics->createShape(physx::PxBoxGeometry(size.x, size.y, size.z),
-		*pPhysics->createMaterial(0.5f, 0.5f, 0.5f));
-
-	physx::PxTransform Localpose = physx::PxTransform(physx::PxIdentity);
-	Localpose.p.y = -size.y;
-
-	// 形状を紐づけ
-	m_pBox_Shape->setLocalPose(Localpose);
-	m_pRigid_Dynamic->attachShape(*m_pBox_Shape);
-
-	physx::PxVec3 Position = physx::PxVec3(pos.x, pos.y, pos.z);
-
-	D3DXQUATERNION quat;
-	D3DXQuaternionRotationYawPitchRoll(&quat, rot.y, rot.x, rot.z);
-
-	physx::PxQuat Quat = physx::PxQuat(quat.x, quat.y, quat.z, quat.w);
-	physx::PxTransform pose = physx::PxTransform(Position, Quat);
-
-	// キネマティック化
-	m_pRigid_Dynamic->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true);
-
-	// 剛体を空間に追加
-	pPxScene->addActor(*m_pRigid_Dynamic);
-	m_pRigid_Dynamic->setGlobalPose(pose);
-	m_pRigid_Dynamic->setKinematicTarget(pose);
+	// 剛体は作り直さず、形状の大きさだけ差し替える
+	m_pBox_Shape->setGeometry(physx::PxBoxGeometry(size.x, size.y, size.z));
+	m_pBox_Shape->setLocalPose(physx::PxTransform(physx::PxVec3(0.0f, -size.y, 0.0f)));
 }

@@ -68,9 +68,10 @@ public:
 private:
 	bool CollisionItem(void);
 	void Resize(void);
+	void UpdateMass(void);
 
 	physx::PxRigidDynamic* m_pRigid_Dynamic;	// 動的剛体
-	physx::PxShape* m_pSphere_Shape;			// 形状 (球)
+	physx::PxShape* m_pSphere_Shape;			// 形状 (球)。剛体が持っているので解放はしない
 
 	CModel* m_pModel;							// モデルへのポインタ
 	CMotion* m_pMotion;							// モーションへのポインタ
@@ -90,6 +91,7 @@ private:
 	D3DXVECTOR3 m_moveAxis;						// 移動ベクトル
 	D3DXVECTOR3 m_moveAxisDest;					// 目的移動ベクトル
 	float m_fRadius;							// 半径
+	float m_fBaseRadius;						// 大きさ倍率をかける前の半径
 	float m_fCircle;							// 円周
 	float m_fScl;								// 大きさ倍率
 	float m_fMove;								// 移動量

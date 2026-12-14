@@ -40,8 +40,7 @@ public:
 	CModel* GetModel(void) const { return m_pModel; }
 
 private:
-	physx::PxRigidDynamic* m_pRigid_Dynamic;	// 動的剛体
-	physx::PxShape* m_pBox_Shape;				// 形状 (四角)
+	physx::PxRigidDynamic* m_pRigid_Dynamic;	// キネマティック剛体
 
 	float m_fWidth;								// 幅
 	float m_fHeight;							// 高さ
