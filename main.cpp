@@ -1,6 +1,6 @@
 //=============================================================================
 //
-//	TKG [main.cpp]
+//	紅白玉入れ [main.cpp]
 //	Author : SHUMA AIZU
 // 
 //=============================================================================
@@ -49,6 +49,21 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hInstancePrev, LPSTR lpCmdLine
 #ifdef _DEBUG
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF | _CRTDBG_CHECK_ALWAYS_DF);			// メモリリーク検知用のフラグ
 #endif // _DEBUG
+
+	// PhysXのDLLをexeと同じ場所の「data\bin」フォルダから読み込めるようにする
+	// (PhysXのDLLは遅延読み込みなので、PhysXを初めて使うまでに設定すればよい)
+	{
+		char szDllDir[MAX_PATH] = {};
+		if (GetModuleFileNameA(NULL, szDllDir, MAX_PATH) > 0)
+		{
+			char* pSep = strrchr(szDllDir, '\\');
+			if (pSep != NULL)
+			{
+				strcpy_s(pSep + 1, MAX_PATH - (pSep + 1 - szDllDir), "data\\bin");
+				SetDllDirectoryA(szDllDir);			// data\binが無い場合はexeと同じ場所のDLLが使われる
+			}
+		}
+	}
 
 	WNDCLASSEX wcex =									// ウインドウクラスの構造体
 	{
@@ -101,6 +116,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hInstancePrev, LPSTR lpCmdLine
 	CManager* pManager = CManager::GetInstance();
 
 	// 初期化処理
+
 	if (FAILED(pManager->Init(hInstance, hWnd, TRUE)))
 	{// 初期化処理が失敗した場合
 		return - 1;
